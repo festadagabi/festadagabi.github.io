@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>anos de prata + chá de casa nova!</title>
+<meta name="description" content="você está convidado para celebrar meus 25 anos e a conquista do nosso ape!">
+<!-- Prévia ao compartilhar no WhatsApp -->
+<meta property="og:title" content="anos de prata + chá de casa nova!">
+<meta property="og:description" content="sábado, 9 de janeiro de 2027 · 19h · Itajaí, SC">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://festadagabi.github.io/">
+<meta property="og:image" content="https://festadagabi.github.io/poster.jpg">
+<meta property="og:image:width" content="460">
+<meta property="og:image:height" content="460">
+<link rel="icon" href="poster.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     CORES E MEDIDAS — mexa aqui para mudar o visual inteiro
+     ========================================================= */
+  :root {
+    --fundo-1: #bfcbde;        /* cinza-azulado das laterais */
+    --fundo-2: #bcd7ff;        /* azul claro do centro */
+    --texto: #111;
+    --texto-suave: #4a4f5a;
+    --pata: #86a9e3;           /* cor das patinhas que caem */
+    --fonte-titulo: "Outfit", "Avant Garde", "Century Gothic", sans-serif;
+    --fonte-texto: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --circulo: 98px;           /* tamanho dos botões Vou/Talvez/Não vou */
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: var(--fonte-texto);
+    color: var(--texto);
+    background:
+      radial-gradient(ellipse 70% 60% at 30% 25%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%),
+      radial-gradient(ellipse 80% 70% at 75% 80%, rgba(170,195,235,.35), rgba(170,195,235,0) 70%),
+      linear-gradient(100deg, #c5d2e6 0%, #c9dcf6 45%, #c2d0e6 100%) fixed;
+    background-attachment: fixed;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* ---------- Camadas de fundo: neve (pegadas + flocos), textura, balões ---------- */
+  #neve { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  /* Granulado da neve: um ladrilho de ruído gerado por código, repetido na tela toda */
+  #textura { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .9; background-size: 256px 256px; }
+  #baloes3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+  #baloes { position: absolute; top: 0; left: 0; right: 0; height: 760px; z-index: 1; pointer-events: none; }
+  #baloes-deriva { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .balao {
+    position: absolute; left: var(--x); top: var(--y); width: var(--w);
+    animation: subir 2.6s cubic-bezier(.17,.84,.32,1) var(--d) both;
+  }
+  .balao > div { animation: flutuar var(--f) ease-in-out var(--fd) infinite alternate; transform-origin: 50% 90%; }
+  .balao svg, .deriva svg { display: block; width: 100%; height: auto; overflow: visible; }
+  @keyframes subir {
+    from { transform: translateY(110vh) rotate(var(--r)); }
+    to   { transform: translateY(0) rotate(var(--r)); }
+  }
+  @keyframes flutuar {
+    0%   { transform: translate(0, 0) rotate(-2.5deg); }
+    50%  { transform: translate(5px, -13px) rotate(2deg); }
+    100% { transform: translate(-4px, -5px) rotate(-1deg); }
+  }
+  .deriva {
+    position: absolute; left: var(--x); top: 100%; width: var(--w);
+    animation: derivar var(--dur) linear var(--d) infinite;
+  }
+  @keyframes derivar {
+    0%   { transform: translate(0, 0) rotate(-4deg); }
+    50%  { transform: translate(30px, -70vh) rotate(4deg); }
+    100% { transform: translate(-10px, -150vh) rotate(-3deg); }
+  }
+
+  /* Faixa branca suave no rodapé da tela (como no original) */
+  .nevoa-rodape {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 90px; z-index: 3; pointer-events: none;
+    background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.75) 70%, #fff);
+  }
+
+  /* ---------- Conteúdo ---------- */
+  main {
+    position: relative; z-index: 2;
+    max-width: 560px; margin: 0 auto;
+    padding: 118px 22px 160px;
+  }
+  h1 {
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    font-size: clamp(38px, 7.4vw, 55px);
+    line-height: 1.2;
+    text-align: center;
+    margin: 0 0 34px;
+    letter-spacing: -.01em;
+  }
+
+  .poster {
+    width: 100%; max-width: 400px; aspect-ratio: 1; margin: 0 auto 30px;
+    border-radius: 4px; overflow: hidden; position: relative;
+    box-shadow: 0 10px 40px rgba(40,60,100,.15);
+  }
+  .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Pôster provisório: raios de sol + bolo desenhado */
+  .poster-provisorio {
+    width: 100%; height: 100%; display: grid; place-items: center; position: relative;
+    background:
+      radial-gradient(circle at 50% 50%, #fff 0 18%, rgba(255,255,255,0) 60%),
+      repeating-conic-gradient(from 0deg at 50% 50%, #f3eefe 0deg 6deg, #ffffff 6deg 12deg, #e9f1ff 12deg 18deg, #fff 18deg 24deg);
+  }
+  .poster-provisorio svg { width: 62%; height: auto; }
+  .poster-provisorio span {
+    position: absolute; bottom: 14px; left: 0; right: 0; text-align: center;
+    font-size: 12px; font-weight: 600; color: #8a86a8; letter-spacing: .04em;
+  }
+
+  .data { font-size: 26px; font-weight: 400; margin: 0; letter-spacing: -.01em; }
+  .hora { font-size: 18px; color: var(--texto-suave); margin: 6px 0 18px; }
+
+  .acoes { display: flex; gap: 8px; align-items: center; margin-bottom: 28px; position: relative; }
+  .pilula, .redondo {
+    height: 32px; border: 1px solid rgba(0,0,0,.28); background: rgba(255,255,255,.3);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 13px; font-weight: 600; transition: background .15s;
+  }
+  .pilula { padding: 0 13px; }
+  .redondo { width: 32px; padding: 0; }
+  .pilula:hover, .redondo:hover { background: rgba(255,255,255,.6); }
+  .pilula svg, .redondo svg { width: 15px; height: 15px; }
+  .menu-agenda {
+    position: absolute; top: 40px; left: 0; z-index: 5;
+    background: #fff; border-radius: 12px; padding: 6px; min-width: 230px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.15); display: none;
+  }
+  .menu-agenda.aberto { display: block; }
+  .menu-agenda a, .menu-agenda button {
+    display: block; width: 100%; text-align: left; padding: 10px 12px; border: 0; background: none;
+    border-radius: 8px; font-size: 14px; color: var(--texto); text-decoration: none;
+  }
+  .menu-agenda a:hover, .menu-agenda button:hover { background: #f1f3f8; }
+
+  .linha-info { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin-bottom: 10px; }
+  .linha-info svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+  .anfitria { display: flex; align-items: center; gap: 10px; margin: 8px 0 22px 22px; font-weight: 600; font-size: 14px; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; position: relative;
+    display: grid; place-items: center; font-weight: 600; font-size: 14px; color: #fff;
+    background: radial-gradient(circle at 30% 30%, #8fd3ff, transparent 60%), radial-gradient(circle at 75% 70%, #ff7cc8, transparent 60%), #9b8cff;
+  }
+  .avatar i {
+    position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%;
+    background: #111; display: grid; place-items: center;
+  }
+  .avatar i svg { width: 10px; height: 10px; color: #fff; }
+  .local strong { display: block; font-size: 14px; }
+  .local small { display: block; font-size: 13px; color: var(--texto-suave); margin-top: 2px; }
+  .local a { color: var(--texto); font-weight: 600; font-size: 13px; }
+  .descricao { font-size: 15px; line-height: 1.5; margin: 20px 0 30px; white-space: pre-line; }
+
+  /* ---------- Botões redondos Vou / Talvez / Não vou ---------- */
+  .rsvp { display: flex; justify-content: center; gap: 26px; }
+  .bolha {
+    width: var(--circulo); height: var(--circulo); border-radius: 50%; border: 0; padding: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    font-size: 11px; font-weight: 600; color: #111;
+    background:
+      radial-gradient(circle at 74% 58%, rgba(255,110,200,.85) 0%, rgba(255,110,200,0) 42%),
+      radial-gradient(circle at 26% 42%, rgba(130,215,255,.75) 0%, rgba(130,215,255,0) 48%),
+      radial-gradient(circle at 50% 50%, #fbfcff 0%, #eef1f8 100%);
+    background-size: 140% 140%;
+    box-shadow: 0 6px 22px rgba(30,50,90,.14), inset 0 0 0 1px rgba(255,255,255,.8);
+    animation: brilho 7s ease-in-out infinite alternate;
+    transition: transform .18s ease;
+  }
+  .bolha:nth-child(2) { animation-delay: -2.3s; }
+  .bolha:nth-child(3) { animation-delay: -4.6s; }
+  .bolha:hover { transform: scale(1.06); }
+  .bolha:active { transform: scale(.97); }
+  .bolha svg { width: 36px; height: 36px; }
+  @keyframes brilho { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+
+  .rsvp-flutuante {
+    position: fixed; left: 0; right: 0; bottom: 38px; z-index: 4;
+    transition: opacity .25s, transform .25s;
+  }
+  .rsvp-flutuante.escondido { opacity: 0; transform: translateY(20px); pointer-events: none; }
+
+  .ja-respondi {
+    display: none; text-align: center; background: rgba(255,255,255,.55);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-radius: 14px; padding: 16px; font-size: 15px;
+  }
+  .ja-respondi b { font-weight: 700; }
+  .ja-respondi button { margin-top: 8px; border: 0; background: none; text-decoration: underline; font-weight: 600; font-size: 14px; }
+  body.respondido .ja-respondi { display: block; }
+  body.respondido #rsvpInline { display: none; }
+
+  footer { text-align: center; font-size: 12px; color: var(--texto-suave); margin-top: 70px; }
+
+  /* ---------- Janela de confirmação ---------- */
+  .fundo-modal {
+    position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(40,44,58,.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  }
+  .fundo-modal.aberto { display: flex; }
+  .modal {
+    width: 100%; max-width: 390px; max-height: calc(100vh - 32px); overflow: auto;
+    border-radius: 16px; background: linear-gradient(#f2f3f6, #dfe1e7);
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    animation: aparecer .22s ease-out;
+  }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+  .modal .rsvp { gap: 26px; padding: 20px 10px 6px; }
+  .modal .bolha { --circulo: 92px; filter: saturate(.55) brightness(1.03); opacity: .85; }
+  .modal .bolha[aria-pressed="true"] {
+    filter: none; opacity: 1;
+    box-shadow: 0 0 0 9px rgba(255,255,255,.55), 0 6px 22px rgba(30,50,90,.18);
+  }
+  .corpo-modal { padding: 18px 32px 26px; }
+  .campo { display: block; width: 100%; border: 0; border-bottom: 1px solid rgba(0,0,0,.25); background: transparent;
+    font: inherit; font-size: 18px; padding: 12px 0 8px; outline: none; color: var(--texto); }
+  .campo::placeholder { color: #9a9ea8; }
+  .campo:focus { border-bottom-color: #111; }
+  .telefone { display: flex; align-items: flex-end; gap: 10px; margin-top: 14px; border-bottom: 1px solid rgba(0,0,0,.25); }
+  .telefone:focus-within { border-bottom-color: #111; }
+  .telefone .campo { border: 0; }
+  .ddi { font-weight: 700; font-size: 14px; padding-bottom: 12px; white-space: nowrap; }
+  .ajuda { font-size: 11px; color: #7b808b; margin: 6px 0 18px; }
+  .rotulo { font-size: 12px; font-weight: 500; margin: 0 0 6px; }
+  .botao-cinza {
+    width: 100%; height: 40px; border: 1px solid rgba(0,0,0,.12); border-radius: 6px; background: rgba(255,255,255,.35);
+    display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600;
+  }
+  .botao-cinza svg { width: 18px; height: 18px; }
+  .acompanhante { display: none; align-items: flex-end; gap: 8px; }
+  .acompanhante.ativo { display: flex; }
+  .acompanhante button { border: 0; background: none; font-size: 20px; line-height: 1; padding: 0 2px 10px; color: #666; }
+  textarea.campo { resize: none; min-height: 44px; margin-top: 16px; font-size: 16px; }
+  .erro { color: #b4232c; font-size: 13px; margin: 12px 0 0; display: none; }
+  .erro.visivel { display: block; }
+  .rodape-modal { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 12px 14px; background: #fff; }
+  .rodape-modal .texto { border: 0; background: none; font-weight: 500; font-size: 14px; padding: 10px; }
+  .continuar {
+    border: 0; border-radius: 4px; height: 38px; padding: 0 20px; font-weight: 600; font-size: 14px;
+    background: #111; color: #fff; transition: background .15s;
+  }
+  .continuar:disabled { background: #a7a9ae; cursor: default; }
+
+  .sucesso { display: none; text-align: center; padding: 30px 30px 26px; }
+  .modal.feito .sucesso { display: block; }
+  .modal.feito .formulario { display: none; }
+  .sucesso .bolha { filter: none; opacity: 1; margin: 0 auto 18px; animation: pulo .5s ease-out, brilho 7s ease-in-out infinite alternate; cursor: default; }
+  @keyframes pulo { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .sucesso h2 { font-family: var(--fonte-titulo); font-size: 26px; margin: 0 0 8px; }
+  .sucesso p { margin: 0 0 6px; font-size: 15px; color: var(--texto-suave); }
+  .caixa-endereco { background: #fff; border-radius: 10px; padding: 14px; margin: 18px 0 4px; text-align: left; font-size: 14px; }
+  .caixa-endereco strong { display: block; margin-bottom: 4px; }
+  .caixa-endereco a { color: var(--texto); font-weight: 600; }
+  .sucesso .continuar { margin-top: 18px; width: 100%; }
+
+  .aviso-teste {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
+    background: #fff4c2; color: #6b5300; font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.08); display: none; white-space: nowrap;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%) translateY(10px); z-index: 20;
+    background: #111; color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 999px;
+    opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  .toast.visivel { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 480px) {
+    :root { --circulo: 86px; }
+    main { padding-top: 100px; }
+    .rsvp { gap: 16px; }
+    .corpo-modal { padding: 14px 22px 22px; }
+    .modal .rsvp { gap: 14px; }
+    .modal .bolha { --circulo: 82px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    #baloes-deriva { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="neve" aria-hidden="true"></canvas>
+<div id="textura" aria-hidden="true"></div>
+<canvas id="baloes3d" aria-hidden="true"></canvas>
+<div id="baloes-deriva" aria-hidden="true"></div>
+<div id="baloes" aria-hidden="true"></div>
+<div class="nevoa-rodape" aria-hidden="true"></div>
+<div class="aviso-teste" id="avisoTeste">modo de teste · nada é salvo</div>
+
+<main>
+  <h1>anos de prata + chá de casa nova!</h1>
+
+  <div class="poster" id="poster"></div>
+
+  <p class="data">sábado, 9 de janeiro de 2027</p>
+  <p class="hora">19h</p>
+
+  <div class="acoes">
+    <button class="pilula" id="btnAgenda" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Lembrar
+    </button>
+    <button class="redondo" id="btnCopiar" aria-label="Copiar link do convite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+    </button>
+    <button class="redondo" id="btnCompartilhar" aria-label="Compartilhar convite">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
+    <div class="menu-agenda" id="menuAgenda" role="menu">
+      <a id="linkGoogle" target="_blank" rel="noopener" role="menuitem">Google Agenda</a>
+      <button id="btnIcs" role="menuitem">Apple / Outlook (arquivo .ics)</button>
+    </div>
+  </div>
+
+  <div class="linha-info">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z"/></svg>
+    <span>Organizado por gabi</span>
+  </div>
+  <div class="anfitria">
+    <div class="avatar">G<i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z"/></svg></i></div>
+    gabi
+  </div>
+
+  <div class="linha-info local">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+    <div id="local">
+      <strong>Itajaí, Santa Catarina</strong>
+      <small>Confirme presença para ver o endereço completo</small>
+    </div>
+  </div>
+
+  <p class="descricao">você está convidado para celebrar meus 25 anos e a conquista do nosso ape!</p>
+
+  <div class="rsvp" id="rsvpInline"></div>
+  <div class="ja-respondi" id="jaRespondi">
+    <div id="textoResposta"></div>
+    <button id="btnAlterar">Alterar resposta</button>
+  </div>
+
+  <footer>feito com carinho para a festa da gabi ˘▿˘</footer>
+</main>
+
+<div class="rsvp-flutuante escondido" id="rsvpFlutuante"><div class="rsvp"></div></div>
+
+<div class="fundo-modal" id="fundoModal">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Confirmar presença">
+    <form class="formulario" id="formulario" novalidate>
+      <div class="rsvp" id="rsvpModal"></div>
+      <div class="corpo-modal">
+        <input class="campo" id="nome" name="nome" placeholder="Seu nome" autocomplete="name" maxlength="80" required>
+        <div class="telefone">
+          <span class="ddi">BR +55</span>
+          <input class="campo" id="telefone" name="telefone" placeholder="Telefone" inputmode="tel" autocomplete="tel-national" maxlength="16" required>
+        </div>
+        <p class="ajuda">Só para a anfitriã falar com você sobre a festa. Sem spam.</p>
+
+        <p class="rotulo">Seu acompanhante</p>
+        <button type="button" class="botao-cinza" id="btnAcomp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8" stroke-dasharray="none"/></svg>
+          Adicionar acompanhante
+        </button>
+        <div class="acompanhante" id="caixaAcomp">
+          <input class="campo" id="acompanhante" placeholder="Nome do acompanhante" maxlength="80">
+          <button type="button" id="btnTirarAcomp" aria-label="Remover acompanhante">×</button>
+        </div>
+
+        <textarea class="campo" id="comentario" rows="1" placeholder="+ Deixe um recado" maxlength="500"></textarea>
+        <p class="erro" id="erro" role="alert"></p>
+      </div>
+      <div class="rodape-modal">
+        <button type="button" class="texto" id="btnCancelar">Cancelar</button>
+        <button type="submit" class="continuar" id="btnContinuar" disabled>Continuar</button>
+      </div>
+    </form>
+
+    <div class="sucesso" id="sucesso" aria-live="polite">
+      <div class="bolha" id="bolhaSucesso" aria-hidden="true"></div>
+      <h2 id="tituloSucesso"></h2>
+      <p id="textoSucesso"></p>
+      <div class="caixa-endereco" id="caixaEndereco" hidden>
+        <strong>Endereço</strong>
+        <span id="enderecoTexto"></span><br>
+        <a id="enderecoMapa" target="_blank" rel="noopener">Abrir no mapa →</a>
+      </div>
+      <button class="continuar" id="btnFechar">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   CONFIGURAÇÃO — é só isso que você precisa editar
+   ========================================================= */
+const CONFIG = {
+  // Cole aqui a URL do Apps Script (termina em /exec). Vazio = modo de teste.
+  urlScript: "https://script.google.com/macros/s/AKfycbz9QG-FCPQjOtF2pZbszB3vn4x5sd78YpJkyUYWIz6fb5ngRchiXI9c2dWEUdcA1bzatQ/exec",
+  // Caminho da imagem do pôster (ex.: "poster.jpg" na mesma pasta). Vazio = pôster provisório.
+  poster: "poster.jpg",
+  // Dados para o botão "Lembrar" (horário de Brasília; 19h = 22h UTC)
+  evento: {
+    titulo: "anos de prata + chá de casa nova!",
+    inicioUTC: "20270109T220000Z",
+    fimUTC: "20270110T030000Z",
+    local: "Itajaí, Santa Catarina",
+    descricao: "você está convidado para celebrar meus 25 anos e a conquista do nosso ape!"
+  }
+};
+
+/* ---------- utilidades ---------- */
+const $ = (id) => document.getElementById(id);
+const CHAVE = "convite-gabi-resposta";
+const guardar = (v) => { try { localStorage.setItem(CHAVE, JSON.stringify(v)); } catch (e) {} };
+const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (e) { return null; } };
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("visivel");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("visivel"), 2200);
+}
+const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- pôster ---------- */
+(function montarPoster() {
+  const el = $("poster");
+  if (CONFIG.poster) {
+    const img = document.createElement("img");
+    img.src = CONFIG.poster; img.alt = CONFIG.evento.titulo;
+    el.appendChild(img);
+    return;
+  }
+  el.innerHTML = `
+    <div class="poster-provisorio">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <g stroke-linecap="round">
+          <line x1="78" y1="28" x2="80" y2="62" stroke="#7fd0ff" stroke-width="5"/>
+          <line x1="95" y1="20" x2="96" y2="60" stroke="#ff8fc7" stroke-width="5"/>
+          <line x1="112" y1="24" x2="110" y2="61" stroke="#b9a6ff" stroke-width="5"/>
+          <line x1="127" y1="32" x2="122" y2="63" stroke="#ffd36e" stroke-width="5"/>
+        </g>
+        <g fill="#ffb347"><ellipse cx="78" cy="22" rx="3.5" ry="6"/><ellipse cx="95" cy="14" rx="3.5" ry="6"/><ellipse cx="112" cy="18" rx="3.5" ry="6"/><ellipse cx="127" cy="26" rx="3.5" ry="6"/></g>
+        <ellipse cx="100" cy="68" rx="46" ry="11" fill="#ffd6e7"/>
+        <rect x="54" y="68" width="92" height="38" fill="#ffc2da"/>
+        <ellipse cx="100" cy="106" rx="46" ry="11" fill="#ffb3cf"/>
+        <path d="M54 70 q8 14 16 0 q8 14 16 0 q8 14 16 0 q8 14 16 0 q8 14 16 0 q7 12 12 2" fill="#fff" />
+        <ellipse cx="100" cy="112" rx="66" ry="14" fill="#cfe6ff"/>
+        <rect x="34" y="112" width="132" height="44" fill="#b8d9ff"/>
+        <ellipse cx="100" cy="156" rx="66" ry="14" fill="#a3ccff"/>
+        <path d="M34 114 q11 16 22 0 q11 16 22 0 q11 16 22 0 q11 16 22 0 q11 16 22 0 q11 16 22 0" fill="#fff"/>
+        <g fill="#ff7ab8"><circle cx="62" cy="88" r="2.4"/><circle cx="88" cy="94" r="2.4"/><circle cx="118" cy="86" r="2.4"/><circle cx="136" cy="96" r="2.4"/></g>
+        <g fill="#8c7bff"><circle cx="52" cy="136" r="2.6"/><circle cx="80" cy="142" r="2.6"/><circle cx="112" cy="134" r="2.6"/><circle cx="146" cy="140" r="2.6"/></g>
+        <ellipse cx="100" cy="170" rx="84" ry="10" fill="#e9e4f7"/>
+      </svg>
+      <span>PÔSTER PROVISÓRIO</span>
+    </div>`;
+})();
+
+/* ---------- balões ---------- */
+const CORES = {
+  rosa:   ["#fff0f7", "#f472b0", "#c2407f", "#ffc2de"],
+  dourado:["#fffbe6", "#f7cf4f", "#d29a1e", "#fff0b0"],
+  azul:   ["#eef7ff", "#5a9cf5", "#2a62c4", "#b5dcff"],
+  lilas:  ["#faf0ff", "#bd7cf5", "#8040c9", "#e8c8ff"],
+  coral:  ["#fff2ec", "#f88d6a", "#cf5a3a", "#ffcdb8"],
+  limao:  ["#fdffe8", "#dceb62", "#a9b92d", "#f3fab8"]
+};
+function defsBaloes() {
+  let s = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>';
+  for (const [nome, [claro, base, escuro, borda]] of Object.entries(CORES)) {
+    s += `<radialGradient id="b-${nome}" cx="36%" cy="30%" r="78%">
+            <stop offset="0" stop-color="${claro}"/><stop offset=".42" stop-color="${base}"/>
+            <stop offset=".82" stop-color="${escuro}"/><stop offset="1" stop-color="${borda}"/></radialGradient>`;
+  }
+  s += `<linearGradient id="b-iris" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7ff3ff" stop-opacity=".0"/><stop offset=".45" stop-color="#ff9ff0" stop-opacity=".18"/>
+          <stop offset=".7" stop-color="#9fffe0" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="b-luz" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        </defs></svg>`;
+  document.body.insertAdjacentHTML("afterbegin", s);
+}
+function svgBalao(cor) {
+  return `<svg viewBox="0 0 100 160">
+    <path d="M50 124 C 44 136, 58 144, 49 160" stroke="rgba(255,255,255,.75)" stroke-width="1" fill="none"/>
+    <path d="M45 129 L50 121 L55 129 Z" fill="url(#b-${cor})"/>
+    <path d="M50 3 C 80 3, 97 28, 97 57 C 97 90, 71 118, 50 123 C 29 118, 3 90, 3 57 C 3 28, 20 3, 50 3 Z" fill="url(#b-${cor})"/>
+    <path d="M50 3 C 80 3, 97 28, 97 57 C 97 90, 71 118, 50 123 C 29 118, 3 90, 3 57 C 3 28, 20 3, 50 3 Z" fill="url(#b-iris)"/>
+    <ellipse cx="32" cy="34" rx="11" ry="20" fill="url(#b-luz)" transform="rotate(-28 32 34)"/>
+    <ellipse cx="70" cy="88" rx="5" ry="9" fill="url(#b-luz)" opacity=".45" transform="rotate(-30 70 88)"/>
+  </svg>`;
+}
+/* ---------- posições dos balões (usadas pelo 3D e pela versão reserva em desenho) ---------- */
+// x = posição horizontal (% da largura), y = altura (px), w = largura (px), r = inclinação, d = atraso da subida
+const BALOES = [
+  { c: "rosa",    x: -3, y: 20,  w: 120, r: -10, d: .00 },
+  { c: "dourado", x: 13, y: -20, w: 95,  r: 6,   d: .25 },
+  { c: "azul",    x: 11, y: 95,  w: 130, r: -6,  d: .10 },
+  { c: "dourado", x: 17, y: 240, w: 100, r: 4,   d: .45 },
+  { c: "prata",   x: 1,  y: 350, w: 85,  r: -8,  d: .55 },
+  { c: "dourado", x: 24, y: -60, w: 90,  r: -4,  d: .35 },
+  { c: "lilas",   x: 40, y: -70, w: 80,  r: 3,   d: .30 },
+  { c: "limao",   x: 40, y: 30,  w: 90,  r: -3,  d: .15 },
+  { c: "coral",   x: 47, y: 55,  w: 110, r: 5,   d: .05 },
+  { c: "prata",   x: 63, y: 40,  w: 115, r: 8,   d: .20 },
+  { c: "azul",    x: 73, y: -10, w: 90,  r: -6,  d: .40 },
+  { c: "rosa",    x: 88, y: 35,  w: 120, r: 9,   d: .12 },
+  { c: "coral",   x: 95, y: 150, w: 85,  r: -7,  d: .50 },
+  { c: "lilas",   x: 86, y: 330, w: 70,  r: 6,   d: .60 }
+];
+const BALOES_DERIVA = [{ c: "lilas", x: 68, w: 110, dur: 26, d: 5 }, { c: "rosa", x: 18, w: 90, dur: 30, d: 17 }];
+const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPhone|iPad|Android/i.test(navigator.userAgent);
+
+/* Versão reserva (desenho), usada só se o aparelho não rodar 3D */
+window.baloesSVG = function () {
+  if (window.baloesSVG.feito) return;
+  window.baloesSVG.feito = true;
+  CORES.prata = ["#ffffff", "#cfd7e0", "#8a96a6", "#eef2f6"];
+  defsBaloes();
+  const pequeno = window.innerWidth < 600;
+  const k = pequeno ? 0.62 : 1;
+  const caixa = $("baloes");
+  BALOES.forEach((b, i) => {
+    if (pequeno && i % 3 === 2) return;
+    const el = document.createElement("div");
+    el.className = "balao";
+    el.style.cssText = `--x:${b.x}%;--y:${b.y * k}px;--w:${b.w * k}px;--r:${b.r}deg;--d:${b.d}s;--f:${5 + (i % 4)}s;--fd:${-i * 0.7}s`;
+    el.innerHTML = `<div>${svgBalao(b.c)}</div>`;
+    caixa.appendChild(el);
+  });
+  const deriva = $("baloes-deriva");
+  BALOES_DERIVA.forEach((b) => {
+    const el = document.createElement("div");
+    el.className = "deriva";
+    el.style.cssText = `--x:${b.x}%;--w:${b.w * k}px;--dur:${b.dur}s;--d:${b.d}s`;
+    el.innerHTML = svgBalao(b.c);
+    deriva.appendChild(el);
+  });
+};
+// Se o 3D não confirmar que subiu em 8 s (rede lenta, aparelho antigo), mostra a versão reserva
+setTimeout(() => { if (!window.__baloes3d) window.baloesSVG(); }, 8000);
+
+/* ---------- textura granulada da neve (gerada uma vez, repetida como ladrilho) ---------- */
+(function textura() {
+  const t = 256, c = document.createElement("canvas");
+  c.width = c.height = t;
+  const x = c.getContext("2d");
+  const img = x.createImageData(t, t), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = Math.random();
+    let cor = [255, 255, 255], a = 0;
+    if (r > .988)      a = 150 + Math.random() * 105;              // cristal brilhante
+    else if (r > .93)  a = 30 + Math.random() * 45;                // brilho fraco
+    else if (r < .07) { cor = [110, 125, 165]; a = 12 + Math.random() * 16; } // pontinho de sombra
+    d[i] = cor[0]; d[i + 1] = cor[1]; d[i + 2] = cor[2]; d[i + 3] = a;
+  }
+  x.putImageData(img, 0, 0);
+  // pequenos aglomerados de neve (2–3 px), como no granulado de uma foto
+  for (let i = 0; i < 260; i++) {
+    x.globalAlpha = .25 + Math.random() * .45;
+    x.fillStyle = "#fff";
+    x.beginPath(); x.arc(Math.random() * t, Math.random() * t, .5 + Math.random() * .8, 0, 6.283); x.fill();
+  }
+  $("textura").style.backgroundImage = `url(${c.toDataURL()})`;
+})();
+
+/* ---------- neve: pegadas que aparecem e somem + flocos desfocados + cintilação ---------- */
+(function neve() {
+  const cv = $("neve"), ctx = cv.getContext("2d");
+  let w = 0, h = 0, dpr = 1;
+  const aleat = (a, b) => a + Math.random() * (b - a);
+
+  // --- sprites pré-desenhados (desenhar imagem pronta é bem mais leve que gradiente a cada quadro)
+  function spriteFloco(raio, desfoque) {
+    const s = Math.ceil((raio + desfoque) * 2) + 2, c = document.createElement("canvas");
+    c.width = c.height = s;
+    const x = c.getContext("2d"), g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    const nucleo = raio / (raio + desfoque);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(Math.max(.05, nucleo * .7), "rgba(255,255,255,.85)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g; x.fillRect(0, 0, s, s);
+    return c;
+  }
+
+  // Pegada: forma irregular desenhada pequena e ampliada (borda macia natural), depois granulada
+  function spritePegada() {
+    const W = 60, H = 76;
+    const baixa = document.createElement("canvas"); baixa.width = W / 4; baixa.height = H / 4;
+    const b = baixa.getContext("2d"); b.scale(.25, .25);
+    const cx = W / 2, cy = H / 2, fase = Math.random() * 6.283, pts = [];
+    for (let i = 0; i < 28; i++) {
+      const a = i / 28 * 6.283;
+      const ruido = 1 + .17 * Math.sin(a * 3 + fase) + .09 * Math.sin(a * 5 + fase * 1.7) + (Math.random() - .5) * .14;
+      pts.push([cx + Math.cos(a) * 15 * ruido, cy + Math.sin(a) * 21 * ruido]);
+    }
+    const contorno = (k) => { b.beginPath(); pts.forEach(([px, py], i) => { const X = cx + (px - cx) * k, Y = cy + (py - cy) * k; i ? b.lineTo(X, Y) : b.moveTo(X, Y); }); b.closePath(); };
+    // neve empurrada para fora (borda clara)
+    contorno(1.28); b.fillStyle = "rgba(255,255,255,.45)"; b.fill();
+    // afundado
+    let g = b.createRadialGradient(cx, cy - 2, 2, cx, cy, 24);
+    g.addColorStop(0, "rgba(38,86,200,.95)"); g.addColorStop(.65, "rgba(70,122,222,.75)"); g.addColorStop(1, "rgba(110,156,236,.35)");
+    contorno(1); b.fillStyle = g; b.fill();
+    // bolsões mais fundos, em posições aleatórias (nada de "dedinhos")
+    for (let i = 0; i < 3; i++) {
+      const ex = cx + aleat(-7, 7), ey = cy + aleat(-11, 11), er = aleat(4, 8);
+      g = b.createRadialGradient(ex, ey, 0, ex, ey, er);
+      g.addColorStop(0, "rgba(20,60,170,.7)"); g.addColorStop(1, "rgba(20,60,170,0)");
+      b.fillStyle = g; b.fillRect(ex - er, ey - er, er * 2, er * 2);
+    }
+    const c = document.createElement("canvas"); c.width = W * 2; c.height = H * 2;
+    const x = c.getContext("2d");
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+    x.drawImage(baixa, 0, 0, W * 2, H * 2);
+    // granulado: tira pontinhos e acrescenta cristais, para parecer neve de verdade
+    x.globalCompositeOperation = "destination-out";
+    for (let i = 0; i < 520; i++) { x.globalAlpha = aleat(.2, .75); x.beginPath(); x.arc(aleat(0, W * 2), aleat(0, H * 2), aleat(.6, 1.8), 0, 6.283); x.fill(); }
+    x.globalCompositeOperation = "source-over";
+    x.fillStyle = "#fff";
+    for (let i = 0; i < 90; i++) { x.globalAlpha = aleat(.3, .8); x.beginPath(); x.arc(aleat(0, W * 2), aleat(0, H * 2), aleat(.5, 1.2), 0, 6.283); x.fill(); }
+    return c;
+  }
+  const SPRITES_PEGADA = Array.from({ length: 8 }, spritePegada);
+  const SPRITE_BRILHO = spriteFloco(.7, 2.2);
+
+  let flocos = [], brilhos = [];
+  function ajustar() {
+    dpr = Math.min(window.devicePixelRatio || 1, EH_CELULAR ? 1.5 : 2);
+    w = cv.clientWidth; h = cv.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const nFlocos = EH_CELULAR ? 22 : 42;
+    flocos = Array.from({ length: nFlocos }, () => {
+      const z = Math.random();                       // 0 = longe (pequeno, nítido), 1 = perto (grande, desfocado)
+      const raio = 1 + z * z * 5, desfoque = .6 + z * z * 9;
+      return { x: Math.random() * w, y: Math.random() * h, z, img: spriteFloco(raio, desfoque),
+               v: .25 + z * 1.1, a: .75 - z * .4, fase: Math.random() * 6.283, vento: aleat(.05, .3) };
+    });
+    brilhos = Array.from({ length: EH_CELULAR ? 35 : 75 }, () => ({ x: Math.random() * w, y: Math.random() * h, vel: aleat(.6, 1.6), fase: Math.random() * 6.283 }));
+  }
+
+  // --- caminhada: uma sequência de passos, alternando os lados
+  const pegadas = [];
+  let caminhada = null, proximo = 1200;
+  function passo(agora) {
+    if (!caminhada) {
+      caminhada = { x: aleat(.08, .92) * w, y: aleat(.2, .95) * h, ang: Math.random() * 6.283, n: 0, total: 5 + Math.floor(Math.random() * 6), lado: 1 };
+    }
+    const c = caminhada, perp = c.ang + Math.PI / 2;
+    const escala = (EH_CELULAR ? .62 : .82) * aleat(.9, 1.08);
+    pegadas.push({ x: c.x + Math.cos(perp) * 13 * c.lado * escala, y: c.y + Math.sin(perp) * 13 * c.lado * escala,
+                   rot: c.ang + Math.PI / 2 + aleat(-.15, .15), esc: escala,
+                   img: SPRITES_PEGADA[Math.floor(Math.random() * SPRITES_PEGADA.length)], nasce: agora });
+    const passoPx = (EH_CELULAR ? 62 : 86) * aleat(.92, 1.08);
+    c.x += Math.cos(c.ang) * passoPx; c.y += Math.sin(c.ang) * passoPx;
+    c.ang += aleat(-.22, .22); c.lado *= -1; c.n++;
+    const fora = c.x < -60 || c.x > w + 60 || c.y < -60 || c.y > h + 60;
+    if (c.n >= c.total || fora) { caminhada = null; proximo = agora + aleat(1400, 3600); }
+    else proximo = agora + aleat(480, 640);
+  }
+
+  const POP = 240, SEGURA = 700, SOME = 2600;
+  function desenharPegada(p, agora) {
+    const t = agora - p.nasce;
+    let a, s;
+    if (t < POP) { const k = Math.max(0, t) / POP; a = Math.max(.05, k); s = .8 + .26 * Math.sin(k * Math.PI * .75); } // "pop" com leve passada do tamanho
+    else if (t < POP + SEGURA) { a = 1; s = 1; }
+    else { a = 1 - (t - POP - SEGURA) / SOME; s = 1; if (a <= 0) return false; }
+    ctx.save();
+    ctx.globalAlpha = a * .85;
+    ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(p.esc * s, p.esc * s);
+    ctx.drawImage(p.img, -30, -38, 60, 76);
+    ctx.restore();
+    return true;
+  }
+
+  let ultimo = 0;
+  function quadro(agora) {
+    requestAnimationFrame(quadro);
+    if (EH_CELULAR && agora - ultimo < 30) return;  // ~30 quadros/s no celular: poupa bateria
+    ultimo = agora;
+    if (agora >= proximo) passo(agora);
+    ctx.clearRect(0, 0, w, h);
+    for (let i = pegadas.length - 1; i >= 0; i--) if (!desenharPegada(pegadas[i], agora)) pegadas.splice(i, 1);
+    const seg = agora / 1000;
+    for (const b of brilhos) {
+      const a = Math.pow(Math.max(0, Math.sin(seg * b.vel + b.fase)), 14);
+      if (a < .02) continue;
+      ctx.globalAlpha = a; ctx.drawImage(SPRITE_BRILHO, b.x - 3, b.y - 3);
+    }
+    for (const f of flocos) {
+      f.y += f.v; f.x += Math.sin(seg * .8 + f.fase) * .3 * (1 + f.z) + f.vento;
+      if (f.y > h + 30) { f.y = -30; f.x = Math.random() * w; }
+      if (f.x > w + 30) f.x = -30;
+      ctx.globalAlpha = f.a;
+      ctx.drawImage(f.img, f.x - f.img.width / 2, f.y - f.img.height / 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  window.addEventListener("resize", () => { if (Math.abs(cv.clientWidth - w) > 1 || Math.abs(cv.clientHeight - h) > 120) ajustar(); });
+  ajustar();
+  if (reduzirMovimento) {        // sem animação: só algumas pegadas paradas
+    for (let i = 0; i < 6; i++) passo(-POP - 1);
+    pegadas.forEach((p) => desenharPegada(p, 0));
+    return;
+  }
+  requestAnimationFrame(quadro);
+})();
+
+/* ---------- botões Vou / Talvez / Não vou ---------- */
+const OPCOES = {
+  vou:    { rotulo: "Vou",     icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>' },
+  talvez: { rotulo: "Talvez",  icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3v1"/><circle cx="12" cy="19" r=".6" fill="currentColor"/></svg>' },
+  nao:    { rotulo: "Não vou", icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' }
+};
+function bolhas(container, aoClicar, comEstado) {
+  container.innerHTML = "";
+  for (const [chave, o] of Object.entries(OPCOES)) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "bolha"; b.dataset.status = chave;
+    if (comEstado) b.setAttribute("aria-pressed", "false");
+    b.innerHTML = o.icone + `<span>${o.rotulo}</span>`;
+    b.addEventListener("click", () => aoClicar(chave));
+    container.appendChild(b);
+  }
+}
+bolhas($("rsvpInline"), abrirModal);
+bolhas(document.querySelector("#rsvpFlutuante .rsvp"), abrirModal);
+bolhas($("rsvpModal"), escolher, true);
+
+// mostra os botões flutuando no rodapé até a pessoa rolar até eles
+(function flutuante() {
+  const alvo = $("rsvpInline"), flut = $("rsvpFlutuante");
+  const atualizar = (visivel, abaixo) => {
+    const mostrar = !visivel && abaixo && !document.body.classList.contains("respondido");
+    flut.classList.toggle("escondido", !mostrar);
+  };
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => atualizar(e.isIntersecting, e.boundingClientRect.top > 0), { threshold: .6 }).observe(alvo);
+  }
+  flutuante.atualizar = () => {
+    const r = alvo.getBoundingClientRect();
+    atualizar(r.top < window.innerHeight && r.bottom > 0, r.top > 0);
+  };
+  setTimeout(flutuante.atualizar, 1200);
+})();
+
+/* ---------- janela de confirmação ---------- */
+let statusAtual = "vou";
+function escolher(status) {
+  statusAtual = status;
+  document.querySelectorAll("#rsvpModal .bolha").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.status === status)));
+}
+function abrirModal(status) {
+  const anterior = ler();
+  if (anterior) {
+    $("nome").value = anterior.nome || "";
+    $("telefone").value = anterior.telefone || "";
+    $("comentario").value = anterior.comentario || "";
+    if (anterior.acompanhante) { mostrarAcomp(true); $("acompanhante").value = anterior.acompanhante; }
+  }
+  escolher(status || (anterior && anterior.status) || "vou");
+  $("modal").classList.remove("feito");
+  $("erro").classList.remove("visivel");
+  validar();
+  $("fundoModal").classList.add("aberto");
+  document.body.style.overflow = "hidden";
+  setTimeout(() => $("nome").focus(), 50);
+}
+function fecharModal() {
+  $("fundoModal").classList.remove("aberto");
+  document.body.style.overflow = "";
+}
+$("btnCancelar").onclick = fecharModal;
+$("btnFechar").onclick = fecharModal;
+$("fundoModal").addEventListener("click", (e) => { if (e.target === e.currentTarget) fecharModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { fecharModal(); $("menuAgenda").classList.remove("aberto"); } });
+
+function mostrarAcomp(sim) {
+  $("caixaAcomp").classList.toggle("ativo", sim);
+  $("btnAcomp").style.display = sim ? "none" : "";
+  if (!sim) $("acompanhante").value = "";
+}
+$("btnAcomp").onclick = () => { mostrarAcomp(true); $("acompanhante").focus(); };
+$("btnTirarAcomp").onclick = () => mostrarAcomp(false);
+
+// máscara de telefone: (47) 99999-9999
+$("telefone").addEventListener("input", (e) => {
+  let d = e.target.value.replace(/\D/g, "").slice(0, 11);
+  let f = d;
+  if (d.length > 2) f = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length > 7) f = `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+  e.target.value = f;
+  validar();
+});
+$("nome").addEventListener("input", validar);
+$("comentario").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; });
+function validar() {
+  const ok = $("nome").value.trim().length >= 2 && $("telefone").value.replace(/\D/g, "").length >= 10;
+  $("btnContinuar").disabled = !ok;
+  return ok;
+}
+
+async function enviar(dados) {
+  if (!CONFIG.urlScript) {
+    // modo de teste: finge que enviou
+    await new Promise((r) => setTimeout(r, 700));
+    return { ok: true, endereco: dados.status === "nao" ? "" : "Rua de Teste, 123 · Itajaí, SC (endereço de exemplo)",
+             mapa: "https://www.google.com/maps/search/?api=1&query=Itaja%C3%AD%2C%20SC" };
+  }
+  // Content-Type text/plain evita o "preflight" de CORS, que o Apps Script não responde
+  const r = await fetch(CONFIG.urlScript, { method: "POST", body: JSON.stringify(dados), headers: { "Content-Type": "text/plain;charset=utf-8" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+$("formulario").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!validar()) return;
+  const dados = {
+    status: statusAtual,
+    nome: $("nome").value.trim(),
+    telefone: $("telefone").value,
+    acompanhante: $("acompanhante").value.trim(),
+    comentario: $("comentario").value.trim()
+  };
+  const btn = $("btnContinuar");
+  btn.disabled = true; btn.textContent = "Enviando…";
+  $("erro").classList.remove("visivel");
+  try {
+    const resp = await enviar(dados);
+    if (!resp || !resp.ok) throw new Error((resp && resp.erro) || "Falha ao salvar");
+    const registro = { ...dados, endereco: resp.endereco || "", mapa: resp.mapa || "" };
+    guardar(registro);
+    mostrarSucesso(registro);
+    aplicarResposta(registro);
+  } catch (err) {
+    $("erro").textContent = "Não deu para enviar agora. Confira sua internet e tente de novo.";
+    $("erro").classList.add("visivel");
+    console.error(err);
+  } finally {
+    btn.textContent = "Continuar"; validar();
+  }
+});
+
+function mostrarSucesso(r) {
+  const o = OPCOES[r.status];
+  const bolha = $("bolhaSucesso");
+  bolha.innerHTML = o.icone + `<span>${o.rotulo}</span>`;
+  const textos = {
+    vou:    ["Presença confirmada!", "Que bom que você vem. Te espero lá!"],
+    talvez: ["Anotado: talvez!", "Se decidir, é só voltar aqui e mudar a resposta."],
+    nao:    ["Que pena!", "Obrigada por avisar. Fica pra próxima!"]
+  }[r.status];
+  $("tituloSucesso").textContent = textos[0];
+  $("textoSucesso").textContent = textos[1];
+  mostrarEndereco(r, $("caixaEndereco"), $("enderecoTexto"), $("enderecoMapa"));
+  $("modal").classList.add("feito");
+}
+function mostrarEndereco(r, caixa, texto, link) {
+  const tem = r.status !== "nao" && r.endereco;
+  caixa.hidden = !tem;
+  if (!tem) return;
+  texto.textContent = r.endereco;
+  if (r.mapa && r.mapa.startsWith("https://")) { link.href = r.mapa; link.style.display = ""; }
+  else link.style.display = "none";
+}
+
+// atualiza a página depois de responder
+function aplicarResposta(r) {
+  document.body.classList.add("respondido");
+  const o = OPCOES[r.status];
+  const t = $("textoResposta");
+  t.textContent = "";
+  t.append("Você respondeu: ");
+  const b = document.createElement("b"); b.textContent = o.rotulo; t.append(b);
+  if (r.acompanhante && r.status !== "nao") t.append(" (+1)");
+
+  const local = $("local");
+  local.innerHTML = "";
+  const s = document.createElement("strong");
+  const sm = document.createElement("small");
+  if (r.status !== "nao" && r.endereco) {
+    s.textContent = r.endereco;
+    local.append(s);
+    if (r.mapa && r.mapa.startsWith("https://")) {
+      const a = document.createElement("a"); a.href = r.mapa; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Abrir no mapa →";
+      local.append(a);
+    }
+  } else {
+    s.textContent = "Itajaí, Santa Catarina";
+    sm.textContent = "Confirme presença para ver o endereço completo";
+    local.append(s, sm);
+  }
+  $("rsvpFlutuante").classList.add("escondido");
+}
+$("btnAlterar").onclick = () => abrirModal();
+
+/* ---------- Lembrar / copiar / compartilhar ---------- */
+(function acoes() {
+  const ev = CONFIG.evento;
+  const g = new URL("https://calendar.google.com/calendar/render");
+  g.searchParams.set("action", "TEMPLATE");
+  g.searchParams.set("text", ev.titulo);
+  g.searchParams.set("dates", `${ev.inicioUTC}/${ev.fimUTC}`);
+  g.searchParams.set("details", ev.descricao + "\n\n" + location.href);
+  g.searchParams.set("location", ev.local);
+  $("linkGoogle").href = g.toString();
+
+  const menu = $("menuAgenda");
+  $("btnAgenda").onclick = (e) => {
+    e.stopPropagation();
+    const aberto = menu.classList.toggle("aberto");
+    $("btnAgenda").setAttribute("aria-expanded", String(aberto));
+  };
+  document.addEventListener("click", () => menu.classList.remove("aberto"));
+
+  $("btnIcs").onclick = () => {
+    const esc = (s) => s.replace(/[,;\\]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//convite//PT-BR", "BEGIN:VEVENT",
+      "UID:convite-gabi-20270109@convite", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z",
+      "DTSTART:" + ev.inicioUTC, "DTEND:" + ev.fimUTC,
+      "SUMMARY:" + esc(ev.titulo), "DESCRIPTION:" + esc(ev.descricao), "LOCATION:" + esc(ev.local),
+      "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Lembrete", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    const a = document.createElement("a"); a.href = url; a.download = "festa-gabi.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  $("btnCopiar").onclick = async () => {
+    const link = location.href.split("#")[0];
+    try { await navigator.clipboard.writeText(link); toast("Link copiado!"); }
+    catch (e) { prompt("Copie o link:", link); }
+  };
+  $("btnCompartilhar").onclick = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: ev.titulo, text: ev.descricao, url: location.href }); } catch (e) {}
+    } else { $("btnCopiar").click(); }
+  };
+})();
+
+/* ---------- início ---------- */
+if (!CONFIG.urlScript) $("avisoTeste").style.display = "block";
+const respostaSalva = ler();
+if (respostaSalva && OPCOES[respostaSalva.status]) aplicarResposta(respostaSalva);
+</script>
+<!-- ===== Balões 3D (three.js). Se falhar, a página usa a versão em desenho. ===== -->
+<script type="module">
+const URL_THREE = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
+
+try {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) throw new Error("movimento reduzido");
+  const THREE = await import(URL_THREE);
+  if (!window.baloesSVG.feito) iniciar(THREE);
+} catch (e) {
+  console.warn("Balões 3D indisponíveis, usando desenho:", e && e.message);
+  window.baloesSVG();
+}
+
+function iniciar(THREE) {
+  const canvas = document.getElementById("baloes3d");
+  const celular = EH_CELULAR; // definido no script principal
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, celular ? 1.5 : 2));
+  renderer.toneMapping = THREE.NeutralToneMapping;   // preserva a saturação das cores
+  renderer.toneMappingExposure = 1;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const cena = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(28, 1, 1, 100);
+  camera.position.set(0, 0, 20);
+
+  // Ambiente de estúdio: uma "sala" com painéis de luz. É o que aparece refletido no balão
+  // e dá o aspecto de foto (reflexos longos, brilho forte, borda colorida).
+  cena.environment = criarAmbiente();
+  const luzPrincipal = new THREE.DirectionalLight(0xffffff, 2.4); luzPrincipal.position.set(-4, 6, 8); cena.add(luzPrincipal);
+  const luzContra = new THREE.DirectionalLight(0xcfe2ff, 1.6); luzContra.position.set(5, -3, -6); cena.add(luzContra);
+  cena.add(new THREE.AmbientLight(0xffffff, .2));
+
+  function criarAmbiente() {
+    const s = new THREE.Scene();
+    // "céu" em degradê: claro em cima, escuro embaixo. Num balão metálico isso vira
+    // topo brilhante e borda escura, que é o que dá contraste e volume de foto.
+    const ceu = new THREE.SphereGeometry(14, 48, 24);
+    const cores = [], topo = new THREE.Color(0xe6eef8), meio = new THREE.Color(0x8291aa), base = new THREE.Color(0x2c3444);
+    const pos = ceu.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const t = pos.getY(i) / 14;   // -1 (baixo) a 1 (alto)
+      const c = t > 0 ? meio.clone().lerp(topo, Math.pow(t, .7)) : meio.clone().lerp(base, Math.pow(-t, .8));
+      cores.push(c.r, c.g, c.b);
+    }
+    ceu.setAttribute("color", new THREE.Float32BufferAttribute(cores, 3));
+    s.add(new THREE.Mesh(ceu, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+    // luzes redondas e macias (reflexo de "foto de estúdio"), em vez de retângulos
+    const luz = (cor, forca, raio, pos, achatar = 1) => {
+      const m = new THREE.Mesh(new THREE.CircleGeometry(raio, 40),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(forca), side: THREE.DoubleSide }));
+      m.position.set(...pos); m.lookAt(0, 0, 0); m.scale.y = achatar; s.add(m);
+    };
+    luz(0xffffff, 14, 2.6, [-5, 6, 8], .8);   // brilho principal no alto à esquerda
+    luz(0xffffff, 6, .9, [8, 1, 6], 4.5);     // reflexo alongado à direita
+    luz(0xffc6e8, 2.2, 4, [-10, -3, -3]);     // toque rosado na borda ("maquiagem")
+    luz(0xbfe8ff, 2.2, 4, [9, -5, -3]);       // toque azul-gelo na outra borda
+    const pm = new THREE.PMREMGenerator(renderer);
+    const tex = pm.fromScene(s, .02).texture;
+    pm.dispose();
+    return tex;
+  }
+
+  // --- forma do balão: um perfil girado em torno do eixo (como num torno)
+  const perfil = [[0, -1.2], [.05, -1.17], [.085, -1.1], [.14, -1.02], [.3, -.9], [.52, -.7], [.72, -.44], [.86, -.14],
+                  [.93, .16], [.92, .44], [.84, .68], [.68, .88], [.45, 1.01], [.2, 1.07], [0, 1.08]];
+  const pontos = new THREE.SplineCurve(perfil.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(celular ? 30 : 46);
+  pontos[0].x = 0; pontos[pontos.length - 1].x = 0;
+  const geoBalao = new THREE.LatheGeometry(pontos, celular ? 40 : 64);
+  const geoNo = new THREE.CylinderGeometry(.025, .12, .14, 16);
+  const pontosFio = Array.from({ length: 24 }, (_, i) => new THREE.Vector3(Math.sin(i * .5) * .05, -1.3 - i * .1, 0));
+  const geoFio = new THREE.BufferGeometry().setFromPoints(pontosFio);
+  const matFio = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 });
+
+  const CORES = { rosa: 0xff5fa8, dourado: 0xffd54f, azul: 0x3d8cff, lilas: 0xb46bff, coral: 0xff7552, limao: 0xcde84a, prata: 0xf2f5f9 };
+  const materiais = {};
+  function material(nome) {
+    if (materiais[nome]) return materiais[nome];
+    const prata = nome === "prata";
+    return (materiais[nome] = new THREE.MeshPhysicalMaterial({
+      color: CORES[nome],
+      metalness: prata ? 1 : .62,           // metálico = acabamento de balão laminado
+      roughness: prata ? .1 : .2,
+      clearcoat: 1, clearcoatRoughness: .03, // verniz por cima: segundo reflexo nítido
+      iridescence: .6, iridescenceIOR: 1.35, iridescenceThicknessRange: [140, 440], // borda furta-cor
+      envMapIntensity: 1.3
+    }));
+  }
+  function criarBalao(nome) {
+    const g = new THREE.Group();
+    const m = material(nome);
+    g.add(new THREE.Mesh(geoBalao, m));
+    const no = new THREE.Mesh(geoNo, m); no.position.y = -1.24; g.add(no);
+    g.add(new THREE.Line(geoFio, matFio));
+    cena.add(g);
+    return g;
+  }
+
+  // --- posições (mesmas da versão em desenho)
+  const k = innerWidth < 600 ? .62 : 1;
+  const grupo = BALOES.filter((_, i) => !(innerWidth < 600 && i % 3 === 2)).map((b, i) => ({
+    ...b, obj: criarBalao(b.c), fase: Math.random() * 6.283, z: -1.5 + Math.random() * 1.5, i
+  }));
+  const deriva = BALOES_DERIVA.map((b) => ({ ...b, obj: criarBalao(b.c), fase: Math.random() * 6.283 }));
+
+  let W = 0, H = 0, upp = 1;   // upp = unidades 3D por pixel
+  function ajustar() {
+    W = innerWidth; H = innerHeight;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H; camera.updateProjectionMatrix();
+    upp = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z) / H;
+  }
+  ajustar();
+  addEventListener("resize", () => { if (Math.abs(innerWidth - W) > 1 || Math.abs(innerHeight - H) > 120) ajustar(); });
+
+  const LARGURA_MODELO = 1.86, ALTURA_MODELO = 2.28;
+  const px2x = (px) => (px - W / 2) * upp;
+  const px2y = (py) => -(py - H / 2) * upp;
+  const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+
+  const inicio = performance.now() / 1000;
+  let ultimo = 0, quadros = 0, somaDt = 0, qualidadeReduzida = false;
+
+  function quadro(agoraMs) {
+    requestAnimationFrame(quadro);
+    if (celular && agoraMs - ultimo < 30) return;           // ~30 quadros/s no celular
+    const dt = agoraMs - ultimo; ultimo = agoraMs;
+    const seg = agoraMs / 1000, rolagem = window.scrollY;
+
+    for (const b of grupo) {
+      const largura = b.w * k, escala = (largura * upp) / LARGURA_MODELO;
+      const cx = (b.x / 100) * W + largura / 2;
+      const cy = b.y * k + (largura * ALTURA_MODELO / LARGURA_MODELO) / 2;
+      const p = Math.min(1, Math.max(0, (seg - inicio - b.d) / 2.6));
+      const subida = (1 - easeOut(p)) * H * 1.15;
+      const bob = Math.sin(seg * (.55 + (b.i % 3) * .12) + b.fase) * 9;
+      b.obj.scale.setScalar(escala);
+      b.obj.position.set(px2x(cx + Math.sin(seg * .35 + b.fase) * 5), px2y(cy - bob + subida - rolagem), b.z);
+      b.obj.rotation.z = THREE.MathUtils.degToRad(-b.r) + Math.sin(seg * .7 + b.fase) * .05;
+      b.obj.rotation.x = Math.sin(seg * .5 + b.fase * 1.3) * .1;
+      b.obj.rotation.y = seg * .15 + b.fase;
+    }
+    for (const b of deriva) {
+      const largura = b.w * k, escala = (largura * upp) / LARGURA_MODELO;
+      const ciclo = ((seg - inicio - b.d) / b.dur);
+      if (ciclo < 0) { b.obj.visible = false; continue; }
+      b.obj.visible = true;
+      const f = ciclo % 1;
+      const cy = H + largura * 1.5 - f * (H + largura * 3.2);
+      const cx = (b.x / 100) * W + Math.sin(f * 6.283 + b.fase) * 30;
+      b.obj.scale.setScalar(escala);
+      b.obj.position.set(px2x(cx), px2y(cy), -2);
+      b.obj.rotation.z = Math.sin(seg * .6 + b.fase) * .08;
+      b.obj.rotation.x = Math.sin(seg * .4 + b.fase) * .1;
+    }
+    renderer.render(cena, camera);
+
+    // Se o aparelho estiver sofrendo (< ~22 quadros/s), reduz a qualidade uma vez
+    if (!qualidadeReduzida && seg - inicio > 3) {
+      quadros++; somaDt += dt;
+      if (quadros === 60 && somaDt / quadros > 45) {
+        qualidadeReduzida = true;
+        renderer.setPixelRatio(1);
+        Object.values(materiais).forEach((m) => { m.iridescence = 0; m.clearcoat = 0; m.needsUpdate = true; });
+        console.info("Balões 3D: qualidade reduzida para este aparelho");
+      }
+    }
+  }
+  requestAnimationFrame(quadro);
+  window.__baloes3d = true;
+}
+</script>
+</body>
+</html>
