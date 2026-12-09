@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>anos de prata + chá de casa nova!</title>
+<meta name="description" content="você está convidado para celebrar meus 25 anos e a conquista do nosso ape!">
+<!-- Prévia ao compartilhar no WhatsApp (troque a imagem quando tiver o pôster) -->
+<meta property="og:title" content="anos de prata + chá de casa nova!">
+<meta property="og:description" content="sábado, 9 de janeiro de 2027 · 19h · Itajaí, SC">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     CORES E MEDIDAS — mexa aqui para mudar o visual inteiro
+     ========================================================= */
+  :root {
+    --fundo-1: #bfcbde;        /* cinza-azulado das laterais */
+    --fundo-2: #bcd7ff;        /* azul claro do centro */
+    --texto: #111;
+    --texto-suave: #4a4f5a;
+    --pata: #86a9e3;           /* cor das patinhas que caem */
+    --fonte-titulo: "Outfit", "Avant Garde", "Century Gothic", sans-serif;
+    --fonte-texto: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --circulo: 98px;           /* tamanho dos botões Vou/Talvez/Não vou */
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: var(--fonte-texto);
+    color: var(--texto);
+    background: linear-gradient(90deg, var(--fundo-1) 0%, var(--fundo-2) 50%, var(--fundo-1) 100%) fixed;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* ---------- Camadas de fundo: neve, patinhas, balões ---------- */
+  #neve { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  #patas { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .pata {
+    position: absolute; top: -60px;
+    width: var(--t); height: var(--t);
+    color: var(--pata); opacity: .55; filter: blur(1.4px);
+    animation: cair var(--dur) linear var(--atraso) infinite;
+  }
+  @keyframes cair {
+    from { transform: translate(0, 0) rotate(var(--g0)); }
+    to   { transform: translate(var(--dx), 115vh) rotate(var(--g1)); }
+  }
+
+  #baloes { position: absolute; top: 0; left: 0; right: 0; height: 760px; z-index: 1; pointer-events: none; }
+  #baloes-deriva { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .balao {
+    position: absolute; left: var(--x); top: var(--y); width: var(--w);
+    animation: subir 2.6s cubic-bezier(.17,.84,.32,1) var(--d) both;
+  }
+  .balao > div { animation: flutuar var(--f) ease-in-out var(--fd) infinite alternate; transform-origin: 50% 90%; }
+  .balao svg, .deriva svg { display: block; width: 100%; height: auto; overflow: visible; }
+  @keyframes subir {
+    from { transform: translateY(110vh) rotate(var(--r)); }
+    to   { transform: translateY(0) rotate(var(--r)); }
+  }
+  @keyframes flutuar {
+    0%   { transform: translate(0, 0) rotate(-2.5deg); }
+    50%  { transform: translate(5px, -13px) rotate(2deg); }
+    100% { transform: translate(-4px, -5px) rotate(-1deg); }
+  }
+  .deriva {
+    position: absolute; left: var(--x); top: 100%; width: var(--w);
+    animation: derivar var(--dur) linear var(--d) infinite;
+  }
+  @keyframes derivar {
+    0%   { transform: translate(0, 0) rotate(-4deg); }
+    50%  { transform: translate(30px, -70vh) rotate(4deg); }
+    100% { transform: translate(-10px, -150vh) rotate(-3deg); }
+  }
+
+  /* Faixa branca suave no rodapé da tela (como no original) */
+  .nevoa-rodape {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 90px; z-index: 3; pointer-events: none;
+    background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.75) 70%, #fff);
+  }
+
+  /* ---------- Conteúdo ---------- */
+  main {
+    position: relative; z-index: 2;
+    max-width: 560px; margin: 0 auto;
+    padding: 118px 22px 160px;
+  }
+  h1 {
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    font-size: clamp(38px, 7.4vw, 55px);
+    line-height: 1.2;
+    text-align: center;
+    margin: 0 0 34px;
+    letter-spacing: -.01em;
+  }
+
+  .poster {
+    width: 100%; max-width: 400px; aspect-ratio: 1; margin: 0 auto 30px;
+    border-radius: 4px; overflow: hidden; position: relative;
+    box-shadow: 0 10px 40px rgba(40,60,100,.15);
+  }
+  .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* Pôster provisório: raios de sol + bolo desenhado */
+  .poster-provisorio {
+    width: 100%; height: 100%; display: grid; place-items: center; position: relative;
+    background:
+      radial-gradient(circle at 50% 50%, #fff 0 18%, rgba(255,255,255,0) 60%),
+      repeating-conic-gradient(from 0deg at 50% 50%, #f3eefe 0deg 6deg, #ffffff 6deg 12deg, #e9f1ff 12deg 18deg, #fff 18deg 24deg);
+  }
+  .poster-provisorio svg { width: 62%; height: auto; }
+  .poster-provisorio span {
+    position: absolute; bottom: 14px; left: 0; right: 0; text-align: center;
+    font-size: 12px; font-weight: 600; color: #8a86a8; letter-spacing: .04em;
+  }
+
+  .data { font-size: 26px; font-weight: 400; margin: 0; letter-spacing: -.01em; }
+  .hora { font-size: 18px; color: var(--texto-suave); margin: 6px 0 18px; }
+
+  .acoes { display: flex; gap: 8px; align-items: center; margin-bottom: 28px; position: relative; }
+  .pilula, .redondo {
+    height: 32px; border: 1px solid rgba(0,0,0,.28); background: rgba(255,255,255,.3);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 13px; font-weight: 600; transition: background .15s;
+  }
+  .pilula { padding: 0 13px; }
+  .redondo { width: 32px; padding: 0; }
+  .pilula:hover, .redondo:hover { background: rgba(255,255,255,.6); }
+  .pilula svg, .redondo svg { width: 15px; height: 15px; }
+  .menu-agenda {
+    position: absolute; top: 40px; left: 0; z-index: 5;
+    background: #fff; border-radius: 12px; padding: 6px; min-width: 230px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.15); display: none;
+  }
+  .menu-agenda.aberto { display: block; }
+  .menu-agenda a, .menu-agenda button {
+    display: block; width: 100%; text-align: left; padding: 10px 12px; border: 0; background: none;
+    border-radius: 8px; font-size: 14px; color: var(--texto); text-decoration: none;
+  }
+  .menu-agenda a:hover, .menu-agenda button:hover { background: #f1f3f8; }
+
+  .linha-info { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin-bottom: 10px; }
+  .linha-info svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+  .anfitria { display: flex; align-items: center; gap: 10px; margin: 8px 0 22px 22px; font-weight: 600; font-size: 14px; }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%; position: relative;
+    display: grid; place-items: center; font-weight: 600; font-size: 14px; color: #fff;
+    background: radial-gradient(circle at 30% 30%, #8fd3ff, transparent 60%), radial-gradient(circle at 75% 70%, #ff7cc8, transparent 60%), #9b8cff;
+  }
+  .avatar i {
+    position: absolute; right: -3px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%;
+    background: #111; display: grid; place-items: center;
+  }
+  .avatar i svg { width: 10px; height: 10px; color: #fff; }
+  .local strong { display: block; font-size: 14px; }
+  .local small { display: block; font-size: 13px; color: var(--texto-suave); margin-top: 2px; }
+  .local a { color: var(--texto); font-weight: 600; font-size: 13px; }
+  .descricao { font-size: 15px; line-height: 1.5; margin: 20px 0 30px; white-space: pre-line; }
+
+  /* ---------- Botões redondos Vou / Talvez / Não vou ---------- */
+  .rsvp { display: flex; justify-content: center; gap: 26px; }
+  .bolha {
+    width: var(--circulo); height: var(--circulo); border-radius: 50%; border: 0; padding: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    font-size: 11px; font-weight: 600; color: #111;
+    background:
+      radial-gradient(circle at 74% 58%, rgba(255,110,200,.85) 0%, rgba(255,110,200,0) 42%),
+      radial-gradient(circle at 26% 42%, rgba(130,215,255,.75) 0%, rgba(130,215,255,0) 48%),
+      radial-gradient(circle at 50% 50%, #fbfcff 0%, #eef1f8 100%);
+    background-size: 140% 140%;
+    box-shadow: 0 6px 22px rgba(30,50,90,.14), inset 0 0 0 1px rgba(255,255,255,.8);
+    animation: brilho 7s ease-in-out infinite alternate;
+    transition: transform .18s ease;
+  }
+  .bolha:nth-child(2) { animation-delay: -2.3s; }
+  .bolha:nth-child(3) { animation-delay: -4.6s; }
+  .bolha:hover { transform: scale(1.06); }
+  .bolha:active { transform: scale(.97); }
+  .bolha svg { width: 36px; height: 36px; }
+  @keyframes brilho { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+
+  .rsvp-flutuante {
+    position: fixed; left: 0; right: 0; bottom: 38px; z-index: 4;
+    transition: opacity .25s, transform .25s;
+  }
+  .rsvp-flutuante.escondido { opacity: 0; transform: translateY(20px); pointer-events: none; }
+
+  .ja-respondi {
+    display: none; text-align: center; background: rgba(255,255,255,.55);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-radius: 14px; padding: 16px; font-size: 15px;
+  }
+  .ja-respondi b { font-weight: 700; }
+  .ja-respondi button { margin-top: 8px; border: 0; background: none; text-decoration: underline; font-weight: 600; font-size: 14px; }
+  body.respondido .ja-respondi { display: block; }
+  body.respondido #rsvpInline { display: none; }
+
+  footer { text-align: center; font-size: 12px; color: var(--texto-suave); margin-top: 70px; }
+
+  /* ---------- Janela de confirmação ---------- */
+  .fundo-modal {
+    position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(40,44,58,.55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  }
+  .fundo-modal.aberto { display: flex; }
+  .modal {
+    width: 100%; max-width: 390px; max-height: calc(100vh - 32px); overflow: auto;
+    border-radius: 16px; background: linear-gradient(#f2f3f6, #dfe1e7);
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    animation: aparecer .22s ease-out;
+  }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+  .modal .rsvp { gap: 26px; padding: 20px 10px 6px; }
+  .modal .bolha { --circulo: 92px; filter: saturate(.55) brightness(1.03); opacity: .85; }
+  .modal .bolha[aria-pressed="true"] {
+    filter: none; opacity: 1;
+    box-shadow: 0 0 0 9px rgba(255,255,255,.55), 0 6px 22px rgba(30,50,90,.18);
+  }
+  .corpo-modal { padding: 18px 32px 26px; }
+  .campo { display: block; width: 100%; border: 0; border-bottom: 1px solid rgba(0,0,0,.25); background: transparent;
+    font: inherit; font-size: 18px; padding: 12px 0 8px; outline: none; color: var(--texto); }
+  .campo::placeholder { color: #9a9ea8; }
+  .campo:focus { border-bottom-color: #111; }
+  .telefone { display: flex; align-items: flex-end; gap: 10px; margin-top: 14px; border-bottom: 1px solid rgba(0,0,0,.25); }
+  .telefone:focus-within { border-bottom-color: #111; }
+  .telefone .campo { border: 0; }
+  .ddi { font-weight: 700; font-size: 14px; padding-bottom: 12px; white-space: nowrap; }
+  .ajuda { font-size: 11px; color: #7b808b; margin: 6px 0 18px; }
+  .rotulo { font-size: 12px; font-weight: 500; margin: 0 0 6px; }
+  .botao-cinza {
+    width: 100%; height: 40px; border: 1px solid rgba(0,0,0,.12); border-radius: 6px; background: rgba(255,255,255,.35);
+    display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600;
+  }
+  .botao-cinza svg { width: 18px; height: 18px; }
+  .acompanhante { display: none; align-items: flex-end; gap: 8px; }
+  .acompanhante.ativo { display: flex; }
+  .acompanhante button { border: 0; background: none; font-size: 20px; line-height: 1; padding: 0 2px 10px; color: #666; }
+  textarea.campo { resize: none; min-height: 44px; margin-top: 16px; font-size: 16px; }
+  .erro { color: #b4232c; font-size: 13px; margin: 12px 0 0; display: none; }
+  .erro.visivel { display: block; }
+  .rodape-modal { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 12px 14px; background: #fff; }
+  .rodape-modal .texto { border: 0; background: none; font-weight: 500; font-size: 14px; padding: 10px; }
+  .continuar {
+    border: 0; border-radius: 4px; height: 38px; padding: 0 20px; font-weight: 600; font-size: 14px;
+    background: #111; color: #fff; transition: background .15s;
+  }
+  .continuar:disabled { background: #a7a9ae; cursor: default; }
+
+  .sucesso { display: none; text-align: center; padding: 30px 30px 26px; }
+  .modal.feito .sucesso { display: block; }
+  .modal.feito .formulario { display: none; }
+  .sucesso .bolha { filter: none; opacity: 1; margin: 0 auto 18px; animation: pulo .5s ease-out, brilho 7s ease-in-out infinite alternate; cursor: default; }
+  @keyframes pulo { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .sucesso h2 { font-family: var(--fonte-titulo); font-size: 26px; margin: 0 0 8px; }
+  .sucesso p { margin: 0 0 6px; font-size: 15px; color: var(--texto-suave); }
+  .caixa-endereco { background: #fff; border-radius: 10px; padding: 14px; margin: 18px 0 4px; text-align: left; font-size: 14px; }
+  .caixa-endereco strong { display: block; margin-bottom: 4px; }
+  .caixa-endereco a { color: var(--texto); font-weight: 600; }
+  .sucesso .continuar { margin-top: 18px; width: 100%; }
+
+  .aviso-teste {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20;
+    background: #fff4c2; color: #6b5300; font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px; box-shadow: 0 2px 10px rgba(0,0,0,.08); display: none; white-space: nowrap;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%) translateY(10px); z-index: 20;
+    background: #111; color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 999px;
+    opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  .toast.visivel { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 480px) {
+    :root { --circulo: 86px; }
+    main { padding-top: 100px; }
+    .rsvp { gap: 16px; }
+    .corpo-modal { padding: 14px 22px 22px; }
+    .modal .rsvp { gap: 14px; }
+    .modal .bolha { --circulo: 82px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    #neve, #patas, #baloes-deriva { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="neve" aria-hidden="true"></canvas>
+<div id="patas" aria-hidden="true"></div>
+<div id="baloes-deriva" aria-hidden="true"></div>
+<div id="baloes" aria-hidden="true"></div>
+<div class="nevoa-rodape" aria-hidden="true"></div>
+<div class="aviso-teste" id="avisoTeste">modo de teste · nada é salvo</div>
+
+<main>
+  <h1>anos de prata + chá de casa nova!</h1>
+
+  <div class="poster" id="poster"></div>
+
+  <p class="data">sábado, 9 de janeiro de 2027</p>
+  <p class="hora">19h</p>
+
+  <div class="acoes">
+    <button class="pilula" id="btnAgenda" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Lembrar
+    </button>
+    <button class="redondo" id="btnCopiar" aria-label="Copiar link do convite">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+    </button>
+    <button class="redondo" id="btnCompartilhar" aria-label="Compartilhar convite">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
+    <div class="menu-agenda" id="menuAgenda" role="menu">
+      <a id="linkGoogle" target="_blank" rel="noopener" role="menuitem">Google Agenda</a>
+      <button id="btnIcs" role="menuitem">Apple / Outlook (arquivo .ics)</button>
+    </div>
+  </div>
+
+  <div class="linha-info">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z"/></svg>
+    <span>Organizado por gabi</span>
+  </div>
+  <div class="anfitria">
+    <div class="avatar">G<i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z"/></svg></i></div>
+    gabi
+  </div>
+
+  <div class="linha-info local">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+    <div id="local">
+      <strong>Itajaí, Santa Catarina</strong>
+      <small>Confirme presença para ver o endereço completo</small>
+    </div>
+  </div>
+
+  <p class="descricao">você está convidado para celebrar meus 25 anos e a conquista do nosso ape!</p>
+
+  <div class="rsvp" id="rsvpInline"></div>
+  <div class="ja-respondi" id="jaRespondi">
+    <div id="textoResposta"></div>
+    <button id="btnAlterar">Alterar resposta</button>
+  </div>
+
+  <footer>feito com carinho para a festa da gabi ˘▿˘</footer>
+</main>
+
+<div class="rsvp-flutuante escondido" id="rsvpFlutuante"><div class="rsvp"></div></div>
+
+<div class="fundo-modal" id="fundoModal">
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Confirmar presença">
+    <form class="formulario" id="formulario" novalidate>
+      <div class="rsvp" id="rsvpModal"></div>
+      <div class="corpo-modal">
+        <input class="campo" id="nome" name="nome" placeholder="Seu nome" autocomplete="name" maxlength="80" required>
+        <div class="telefone">
+          <span class="ddi">BR +55</span>
+          <input class="campo" id="telefone" name="telefone" placeholder="Telefone" inputmode="tel" autocomplete="tel-national" maxlength="16" required>
+        </div>
+        <p class="ajuda">Só para a anfitriã falar com você sobre a festa. Sem spam.</p>
+
+        <p class="rotulo">Seu acompanhante</p>
+        <button type="button" class="botao-cinza" id="btnAcomp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8" stroke-dasharray="none"/></svg>
+          Adicionar acompanhante
+        </button>
+        <div class="acompanhante" id="caixaAcomp">
+          <input class="campo" id="acompanhante" placeholder="Nome do acompanhante" maxlength="80">
+          <button type="button" id="btnTirarAcomp" aria-label="Remover acompanhante">×</button>
+        </div>
+
+        <textarea class="campo" id="comentario" rows="1" placeholder="+ Deixe um recado" maxlength="500"></textarea>
+        <p class="erro" id="erro" role="alert"></p>
+      </div>
+      <div class="rodape-modal">
+        <button type="button" class="texto" id="btnCancelar">Cancelar</button>
+        <button type="submit" class="continuar" id="btnContinuar" disabled>Continuar</button>
+      </div>
+    </form>
+
+    <div class="sucesso" id="sucesso" aria-live="polite">
+      <div class="bolha" id="bolhaSucesso" aria-hidden="true"></div>
+      <h2 id="tituloSucesso"></h2>
+      <p id="textoSucesso"></p>
+      <div class="caixa-endereco" id="caixaEndereco" hidden>
+        <strong>Endereço</strong>
+        <span id="enderecoTexto"></span><br>
+        <a id="enderecoMapa" target="_blank" rel="noopener">Abrir no mapa →</a>
+      </div>
+      <button class="continuar" id="btnFechar">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   CONFIGURAÇÃO — é só isso que você precisa editar
+   ========================================================= */
+const CONFIG = {
+  // Cole aqui a URL do Apps Script (termina em /exec). Vazio = modo de teste.
+  urlScript: "https://script.google.com/macros/s/AKfycbz9QG-FCPQjOtF2pZbszB3vn4x5sd78YpJkyUYWIz6fb5ngRchiXI9c2dWEUdcA1bzatQ/exec",
+  // Caminho da imagem do pôster (ex.: "poster.jpg" na mesma pasta). Vazio = pôster provisório.
+  poster: "",
+  // Dados para o botão "Lembrar" (horário de Brasília; 19h = 22h UTC)
+  evento: {
+    titulo: "anos de prata + chá de casa nova!",
+    inicioUTC: "20270109T220000Z",
+    fimUTC: "20270110T030000Z",
+    local: "Itajaí, Santa Catarina",
+    descricao: "você está convidado para celebrar meus 25 anos e a conquista do nosso ape!"
+  }
+};
+
+/* ---------- utilidades ---------- */
+const $ = (id) => document.getElementById(id);
+const CHAVE = "convite-gabi-resposta";
+const guardar = (v) => { try { localStorage.setItem(CHAVE, JSON.stringify(v)); } catch (e) {} };
+const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch (e) { return null; } };
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("visivel");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("visivel"), 2200);
+}
+const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- pôster ---------- */
+(function montarPoster() {
+  const el = $("poster");
+  if (CONFIG.poster) {
+    const img = document.createElement("img");
+    img.src = CONFIG.poster; img.alt = CONFIG.evento.titulo;
+    el.appendChild(img);
+    return;
+  }
+  el.innerHTML = `
+    <div class="poster-provisorio">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <g stroke-linecap="round">
+          <line x1="78" y1="28" x2="80" y2="62" stroke="#7fd0ff" stroke-width="5"/>
+          <line x1="95" y1="20" x2="96" y2="60" stroke="#ff8fc7" stroke-width="5"/>
+          <line x1="112" y1="24" x2="110" y2="61" stroke="#b9a6ff" stroke-width="5"/>
+          <line x1="127" y1="32" x2="122" y2="63" stroke="#ffd36e" stroke-width="5"/>
+        </g>
+        <g fill="#ffb347"><ellipse cx="78" cy="22" rx="3.5" ry="6"/><ellipse cx="95" cy="14" rx="3.5" ry="6"/><ellipse cx="112" cy="18" rx="3.5" ry="6"/><ellipse cx="127" cy="26" rx="3.5" ry="6"/></g>
+        <ellipse cx="100" cy="68" rx="46" ry="11" fill="#ffd6e7"/>
+        <rect x="54" y="68" width="92" height="38" fill="#ffc2da"/>
+        <ellipse cx="100" cy="106" rx="46" ry="11" fill="#ffb3cf"/>
+        <path d="M54 70 q8 14 16 0 q8 14 16 0 q8 14 16 0 q8 14 16 0 q8 14 16 0 q7 12 12 2" fill="#fff" />
+        <ellipse cx="100" cy="112" rx="66" ry="14" fill="#cfe6ff"/>
+        <rect x="34" y="112" width="132" height="44" fill="#b8d9ff"/>
+        <ellipse cx="100" cy="156" rx="66" ry="14" fill="#a3ccff"/>
+        <path d="M34 114 q11 16 22 0 q11 16 22 0 q11 16 22 0 q11 16 22 0 q11 16 22 0 q11 16 22 0" fill="#fff"/>
+        <g fill="#ff7ab8"><circle cx="62" cy="88" r="2.4"/><circle cx="88" cy="94" r="2.4"/><circle cx="118" cy="86" r="2.4"/><circle cx="136" cy="96" r="2.4"/></g>
+        <g fill="#8c7bff"><circle cx="52" cy="136" r="2.6"/><circle cx="80" cy="142" r="2.6"/><circle cx="112" cy="134" r="2.6"/><circle cx="146" cy="140" r="2.6"/></g>
+        <ellipse cx="100" cy="170" rx="84" ry="10" fill="#e9e4f7"/>
+      </svg>
+      <span>PÔSTER PROVISÓRIO</span>
+    </div>`;
+})();
+
+/* ---------- balões ---------- */
+const CORES = {
+  rosa:   ["#fff0f7", "#f472b0", "#c2407f", "#ffc2de"],
+  dourado:["#fffbe6", "#f7cf4f", "#d29a1e", "#fff0b0"],
+  azul:   ["#eef7ff", "#5a9cf5", "#2a62c4", "#b5dcff"],
+  lilas:  ["#faf0ff", "#bd7cf5", "#8040c9", "#e8c8ff"],
+  coral:  ["#fff2ec", "#f88d6a", "#cf5a3a", "#ffcdb8"],
+  limao:  ["#fdffe8", "#dceb62", "#a9b92d", "#f3fab8"]
+};
+function defsBaloes() {
+  let s = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>';
+  for (const [nome, [claro, base, escuro, borda]] of Object.entries(CORES)) {
+    s += `<radialGradient id="b-${nome}" cx="36%" cy="30%" r="78%">
+            <stop offset="0" stop-color="${claro}"/><stop offset=".42" stop-color="${base}"/>
+            <stop offset=".82" stop-color="${escuro}"/><stop offset="1" stop-color="${borda}"/></radialGradient>`;
+  }
+  s += `<linearGradient id="b-iris" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7ff3ff" stop-opacity=".0"/><stop offset=".45" stop-color="#ff9ff0" stop-opacity=".18"/>
+          <stop offset=".7" stop-color="#9fffe0" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="b-luz" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        </defs></svg>`;
+  document.body.insertAdjacentHTML("afterbegin", s);
+}
+function svgBalao(cor) {
+  return `<svg viewBox="0 0 100 160">
+    <path d="M50 124 C 44 136, 58 144, 49 160" stroke="rgba(255,255,255,.75)" stroke-width="1" fill="none"/>
+    <path d="M45 129 L50 121 L55 129 Z" fill="url(#b-${cor})"/>
+    <path d="M50 3 C 80 3, 97 28, 97 57 C 97 90, 71 118, 50 123 C 29 118, 3 90, 3 57 C 3 28, 20 3, 50 3 Z" fill="url(#b-${cor})"/>
+    <path d="M50 3 C 80 3, 97 28, 97 57 C 97 90, 71 118, 50 123 C 29 118, 3 90, 3 57 C 3 28, 20 3, 50 3 Z" fill="url(#b-iris)"/>
+    <ellipse cx="32" cy="34" rx="11" ry="20" fill="url(#b-luz)" transform="rotate(-28 32 34)"/>
+    <ellipse cx="70" cy="88" rx="5" ry="9" fill="url(#b-luz)" opacity=".45" transform="rotate(-30 70 88)"/>
+  </svg>`;
+}
+(function montarBaloes() {
+  defsBaloes();
+  const pequeno = window.innerWidth < 600;
+  const k = pequeno ? 0.62 : 1;
+  // x = posição horizontal, y = altura (px), w = largura, r = inclinação, d = atraso da subida
+  const lista = [
+    { c: "rosa",    x: "-3%", y: 20,  w: 120, r: -10, d: .00 },
+    { c: "dourado", x: "13%", y: -20, w: 95,  r: 6,   d: .25 },
+    { c: "azul",    x: "11%", y: 95,  w: 130, r: -6,  d: .10 },
+    { c: "dourado", x: "17%", y: 240, w: 100, r: 4,   d: .45 },
+    { c: "rosa",    x: "1%",  y: 350, w: 80,  r: -8,  d: .55 },
+    { c: "dourado", x: "24%", y: -60, w: 90,  r: -4,  d: .35 },
+    { c: "lilas",   x: "40%", y: -70, w: 80,  r: 3,   d: .30 },
+    { c: "limao",   x: "40%", y: 30,  w: 90,  r: -3,  d: .15 },
+    { c: "coral",   x: "47%", y: 55,  w: 110, r: 5,   d: .05 },
+    { c: "limao",   x: "63%", y: 40,  w: 115, r: 8,   d: .20 },
+    { c: "azul",    x: "73%", y: -10, w: 90,  r: -6,  d: .40 },
+    { c: "rosa",    x: "88%", y: 35,  w: 120, r: 9,   d: .12 },
+    { c: "coral",   x: "95%", y: 150, w: 85,  r: -7,  d: .50 },
+    { c: "lilas",   x: "86%", y: 330, w: 70,  r: 6,   d: .60 }
+  ];
+  const caixa = $("baloes");
+  lista.forEach((b, i) => {
+    if (pequeno && i % 3 === 2) return; // menos balões no celular
+    const el = document.createElement("div");
+    el.className = "balao";
+    el.style.cssText = `--x:${b.x};--y:${b.y * k}px;--w:${b.w * k}px;--r:${b.r}deg;--d:${b.d}s;--f:${5 + (i % 4)}s;--fd:${-i * 0.7}s`;
+    el.innerHTML = `<div>${svgBalao(b.c)}</div>`;
+    caixa.appendChild(el);
+  });
+  // balões soltos que atravessam a tela de vez em quando
+  const deriva = $("baloes-deriva");
+  [{ c: "lilas", x: "68%", w: 110, dur: 26, d: 5 }, { c: "rosa", x: "18%", w: 90, dur: 30, d: 17 }]
+    .forEach((b) => {
+      const el = document.createElement("div");
+      el.className = "deriva";
+      el.style.cssText = `--x:${b.x};--w:${b.w * k}px;--dur:${b.dur}s;--d:${b.d}s`;
+      el.innerHTML = svgBalao(b.c);
+      deriva.appendChild(el);
+    });
+})();
+
+/* ---------- patinhas caindo ---------- */
+(function montarPatas() {
+  const pata = `<svg viewBox="0 0 40 40" fill="currentColor"><ellipse cx="20" cy="27" rx="9" ry="8"/><ellipse cx="9" cy="17" rx="4" ry="5"/><ellipse cx="16" cy="10" rx="4" ry="5"/><ellipse cx="24" cy="10" rx="4" ry="5"/><ellipse cx="31" cy="17" rx="4" ry="5"/></svg>`;
+  const caixa = $("patas");
+  for (let i = 0; i < 9; i++) {
+    const el = document.createElement("div");
+    el.className = "pata";
+    const t = 26 + Math.random() * 22;
+    el.style.cssText = `left:${Math.random() * 96}%;--t:${t}px;--dur:${28 + Math.random() * 20}s;--atraso:${-Math.random() * 40}s;` +
+      `--dx:${(Math.random() - .5) * 120}px;--g0:${Math.random() * 360}deg;--g1:${Math.random() * 360 + 120}deg`;
+    el.innerHTML = pata;
+    caixa.appendChild(el);
+  }
+})();
+
+/* ---------- neve (canvas) ---------- */
+(function neve() {
+  if (reduzirMovimento) return;
+  const cv = $("neve"), ctx = cv.getContext("2d");
+  let flocos = [], w, h, dpr;
+  function ajustar() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = cv.clientWidth; h = cv.clientHeight;
+    cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round((w * h) / 9000);
+    flocos = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h, r: .5 + Math.random() * 1.8,
+      v: .15 + Math.random() * .5, a: .35 + Math.random() * .55, f: Math.random() * 6.28
+    }));
+  }
+  function quadro() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of flocos) {
+      p.y += p.v; p.f += .01; p.x += Math.sin(p.f) * .25;
+      if (p.y > h + 4) { p.y = -4; p.x = Math.random() * w; }
+      ctx.globalAlpha = p.a; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fillStyle = "#fff"; ctx.fill();
+    }
+    requestAnimationFrame(quadro);
+  }
+  window.addEventListener("resize", ajustar);
+  ajustar(); quadro();
+})();
+
+/* ---------- botões Vou / Talvez / Não vou ---------- */
+const OPCOES = {
+  vou:    { rotulo: "Vou",     icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg>' },
+  talvez: { rotulo: "Talvez",  icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3v1"/><circle cx="12" cy="19" r=".6" fill="currentColor"/></svg>' },
+  nao:    { rotulo: "Não vou", icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' }
+};
+function bolhas(container, aoClicar, comEstado) {
+  container.innerHTML = "";
+  for (const [chave, o] of Object.entries(OPCOES)) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "bolha"; b.dataset.status = chave;
+    if (comEstado) b.setAttribute("aria-pressed", "false");
+    b.innerHTML = o.icone + `<span>${o.rotulo}</span>`;
+    b.addEventListener("click", () => aoClicar(chave));
+    container.appendChild(b);
+  }
+}
+bolhas($("rsvpInline"), abrirModal);
+bolhas(document.querySelector("#rsvpFlutuante .rsvp"), abrirModal);
+bolhas($("rsvpModal"), escolher, true);
+
+// mostra os botões flutuando no rodapé até a pessoa rolar até eles
+(function flutuante() {
+  const alvo = $("rsvpInline"), flut = $("rsvpFlutuante");
+  const atualizar = (visivel, abaixo) => {
+    const mostrar = !visivel && abaixo && !document.body.classList.contains("respondido");
+    flut.classList.toggle("escondido", !mostrar);
+  };
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => atualizar(e.isIntersecting, e.boundingClientRect.top > 0), { threshold: .6 }).observe(alvo);
+  }
+  flutuante.atualizar = () => {
+    const r = alvo.getBoundingClientRect();
+    atualizar(r.top < window.innerHeight && r.bottom > 0, r.top > 0);
+  };
+  setTimeout(flutuante.atualizar, 1200);
+})();
+
+/* ---------- janela de confirmação ---------- */
+let statusAtual = "vou";
+function escolher(status) {
+  statusAtual = status;
+  document.querySelectorAll("#rsvpModal .bolha").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.status === status)));
+}
+function abrirModal(status) {
+  const anterior = ler();
+  if (anterior) {
+    $("nome").value = anterior.nome || "";
+    $("telefone").value = anterior.telefone || "";
+    $("comentario").value = anterior.comentario || "";
+    if (anterior.acompanhante) { mostrarAcomp(true); $("acompanhante").value = anterior.acompanhante; }
+  }
+  escolher(status || (anterior && anterior.status) || "vou");
+  $("modal").classList.remove("feito");
+  $("erro").classList.remove("visivel");
+  validar();
+  $("fundoModal").classList.add("aberto");
+  document.body.style.overflow = "hidden";
+  setTimeout(() => $("nome").focus(), 50);
+}
+function fecharModal() {
+  $("fundoModal").classList.remove("aberto");
+  document.body.style.overflow = "";
+}
+$("btnCancelar").onclick = fecharModal;
+$("btnFechar").onclick = fecharModal;
+$("fundoModal").addEventListener("click", (e) => { if (e.target === e.currentTarget) fecharModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { fecharModal(); $("menuAgenda").classList.remove("aberto"); } });
+
+function mostrarAcomp(sim) {
+  $("caixaAcomp").classList.toggle("ativo", sim);
+  $("btnAcomp").style.display = sim ? "none" : "";
+  if (!sim) $("acompanhante").value = "";
+}
+$("btnAcomp").onclick = () => { mostrarAcomp(true); $("acompanhante").focus(); };
+$("btnTirarAcomp").onclick = () => mostrarAcomp(false);
+
+// máscara de telefone: (47) 99999-9999
+$("telefone").addEventListener("input", (e) => {
+  let d = e.target.value.replace(/\D/g, "").slice(0, 11);
+  let f = d;
+  if (d.length > 2) f = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length > 7) f = `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
+  e.target.value = f;
+  validar();
+});
+$("nome").addEventListener("input", validar);
+$("comentario").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = e.target.scrollHeight + "px"; });
+function validar() {
+  const ok = $("nome").value.trim().length >= 2 && $("telefone").value.replace(/\D/g, "").length >= 10;
+  $("btnContinuar").disabled = !ok;
+  return ok;
+}
+
+async function enviar(dados) {
+  if (!CONFIG.urlScript) {
+    // modo de teste: finge que enviou
+    await new Promise((r) => setTimeout(r, 700));
+    return { ok: true, endereco: dados.status === "nao" ? "" : "Rua de Teste, 123 · Itajaí, SC (endereço de exemplo)",
+             mapa: "https://www.google.com/maps/search/?api=1&query=Itaja%C3%AD%2C%20SC" };
+  }
+  // Content-Type text/plain evita o "preflight" de CORS, que o Apps Script não responde
+  const r = await fetch(CONFIG.urlScript, { method: "POST", body: JSON.stringify(dados), headers: { "Content-Type": "text/plain;charset=utf-8" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+$("formulario").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!validar()) return;
+  const dados = {
+    status: statusAtual,
+    nome: $("nome").value.trim(),
+    telefone: $("telefone").value,
+    acompanhante: $("acompanhante").value.trim(),
+    comentario: $("comentario").value.trim()
+  };
+  const btn = $("btnContinuar");
+  btn.disabled = true; btn.textContent = "Enviando…";
+  $("erro").classList.remove("visivel");
+  try {
+    const resp = await enviar(dados);
+    if (!resp || !resp.ok) throw new Error((resp && resp.erro) || "Falha ao salvar");
+    const registro = { ...dados, endereco: resp.endereco || "", mapa: resp.mapa || "" };
+    guardar(registro);
+    mostrarSucesso(registro);
+    aplicarResposta(registro);
+  } catch (err) {
+    $("erro").textContent = "Não deu para enviar agora. Confira sua internet e tente de novo.";
+    $("erro").classList.add("visivel");
+    console.error(err);
+  } finally {
+    btn.textContent = "Continuar"; validar();
+  }
+});
+
+function mostrarSucesso(r) {
+  const o = OPCOES[r.status];
+  const bolha = $("bolhaSucesso");
+  bolha.innerHTML = o.icone + `<span>${o.rotulo}</span>`;
+  const textos = {
+    vou:    ["Presença confirmada!", "Que bom que você vem. Te espero lá!"],
+    talvez: ["Anotado: talvez!", "Se decidir, é só voltar aqui e mudar a resposta."],
+    nao:    ["Que pena!", "Obrigada por avisar. Fica pra próxima!"]
+  }[r.status];
+  $("tituloSucesso").textContent = textos[0];
+  $("textoSucesso").textContent = textos[1];
+  mostrarEndereco(r, $("caixaEndereco"), $("enderecoTexto"), $("enderecoMapa"));
+  $("modal").classList.add("feito");
+}
+function mostrarEndereco(r, caixa, texto, link) {
+  const tem = r.status !== "nao" && r.endereco;
+  caixa.hidden = !tem;
+  if (!tem) return;
+  texto.textContent = r.endereco;
+  if (r.mapa && r.mapa.startsWith("https://")) { link.href = r.mapa; link.style.display = ""; }
+  else link.style.display = "none";
+}
+
+// atualiza a página depois de responder
+function aplicarResposta(r) {
+  document.body.classList.add("respondido");
+  const o = OPCOES[r.status];
+  const t = $("textoResposta");
+  t.textContent = "";
+  t.append("Você respondeu: ");
+  const b = document.createElement("b"); b.textContent = o.rotulo; t.append(b);
+  if (r.acompanhante && r.status !== "nao") t.append(" (+1)");
+
+  const local = $("local");
+  local.innerHTML = "";
+  const s = document.createElement("strong");
+  const sm = document.createElement("small");
+  if (r.status !== "nao" && r.endereco) {
+    s.textContent = r.endereco;
+    local.append(s);
+    if (r.mapa && r.mapa.startsWith("https://")) {
+      const a = document.createElement("a"); a.href = r.mapa; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Abrir no mapa →";
+      local.append(a);
+    }
+  } else {
+    s.textContent = "Itajaí, Santa Catarina";
+    sm.textContent = "Confirme presença para ver o endereço completo";
+    local.append(s, sm);
+  }
+  $("rsvpFlutuante").classList.add("escondido");
+}
+$("btnAlterar").onclick = () => abrirModal();
+
+/* ---------- Lembrar / copiar / compartilhar ---------- */
+(function acoes() {
+  const ev = CONFIG.evento;
+  const g = new URL("https://calendar.google.com/calendar/render");
+  g.searchParams.set("action", "TEMPLATE");
+  g.searchParams.set("text", ev.titulo);
+  g.searchParams.set("dates", `${ev.inicioUTC}/${ev.fimUTC}`);
+  g.searchParams.set("details", ev.descricao + "\n\n" + location.href);
+  g.searchParams.set("location", ev.local);
+  $("linkGoogle").href = g.toString();
+
+  const menu = $("menuAgenda");
+  $("btnAgenda").onclick = (e) => {
+    e.stopPropagation();
+    const aberto = menu.classList.toggle("aberto");
+    $("btnAgenda").setAttribute("aria-expanded", String(aberto));
+  };
+  document.addEventListener("click", () => menu.classList.remove("aberto"));
+
+  $("btnIcs").onclick = () => {
+    const esc = (s) => s.replace(/[,;\\]/g, (m) => "\\" + m).replace(/\n/g, "\\n");
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//convite//PT-BR", "BEGIN:VEVENT",
+      "UID:convite-gabi-20270109@convite", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z",
+      "DTSTART:" + ev.inicioUTC, "DTEND:" + ev.fimUTC,
+      "SUMMARY:" + esc(ev.titulo), "DESCRIPTION:" + esc(ev.descricao), "LOCATION:" + esc(ev.local),
+      "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:Lembrete", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    const a = document.createElement("a"); a.href = url; a.download = "festa-gabi.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  $("btnCopiar").onclick = async () => {
+    const link = location.href.split("#")[0];
+    try { await navigator.clipboard.writeText(link); toast("Link copiado!"); }
+    catch (e) { prompt("Copie o link:", link); }
+  };
+  $("btnCompartilhar").onclick = async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: ev.titulo, text: ev.descricao, url: location.href }); } catch (e) {}
+    } else { $("btnCopiar").click(); }
+  };
+})();
+
+/* ---------- início ---------- */
+if (!CONFIG.urlScript) $("avisoTeste").style.display = "block";
+const respostaSalva = ler();
+if (respostaSalva && OPCOES[respostaSalva.status]) aplicarResposta(respostaSalva);
+</script>
+</body>
+</html>
