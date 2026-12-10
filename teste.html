@@ -232,8 +232,11 @@
   .presente .foto { aspect-ratio: 1; background: #f3f5f9; display: grid; place-items: center; }
   .presente .foto img { width: 100%; height: 100%; object-fit: contain; }
   .presente .foto .sem-foto { font-size: 30px; }
-  .presente .nome { padding: 8px 10px 2px; font-weight: 600; line-height: 1.3; }
-  .presente a { padding: 2px 10px 10px; color: var(--texto-suave); font-size: 12px; }
+  .presente .nome {
+    padding: 8px 10px 2px; font-weight: 600; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;   /* no máximo 3 linhas */
+  }
+  .presente a { margin-top: auto; padding: 4px 10px 10px; color: var(--texto-suave); font-size: 12px; }   /* link sempre no rodapé */
   .presente.escolhido { opacity: .55; }
   .presente .selo {
     position: absolute; top: 8px; left: 8px; background: #111; color: #fff; font-size: 11px; font-weight: 600;
@@ -243,7 +246,7 @@
   /* escolha de presente dentro do formulário */
   #blocoPresente .rotulo-presente { margin-top: 22px; }
   .rotulo-presente span { color: #7b808b; font-weight: 400; }
-  .escolha-presentes { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; }
+  .escolha-presentes { display: flex; align-items: stretch; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; }
   .escolha-presentes .presente { flex: 0 0 120px; scroll-snap-align: start; border: 2px solid transparent; cursor: pointer; }
   .escolha-presentes .presente[aria-pressed="true"] { border-color: #111; }
   .escolha-presentes .presente[aria-pressed="true"]::after {
@@ -731,7 +734,7 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
       const pisca = .3 + .7 * Math.pow(Math.abs(Math.sin(seg * g.vel + g.fase)), 5);
       const gx = g.sx + (g.x - g.sx) * chegada, gy = g.sy + (g.y - g.sy) * chegada;
       ctx.globalAlpha = a * pisca;
-      if (g.estrela) {
+      if (g.estrela && !leve) {
         const tam = g.tam * (.6 + .6 * pisca);
         ctx.save(); ctx.translate(gx, gy); ctx.rotate(seg * g.giro);
         ctx.drawImage(g.img, -tam / 2, -tam / 2, tam, tam); ctx.restore();
@@ -744,8 +747,9 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
   }
 
   let flocos = [], brilhos = [];
+  let leve = false;   // "modo leve": ligado sozinho se o aparelho estiver sofrendo
   function ajustar() {
-    dpr = Math.min(window.devicePixelRatio || 1, EH_CELULAR ? 1.5 : 2);
+    dpr = leve ? 1 : Math.min(window.devicePixelRatio || 1, EH_CELULAR ? 1.5 : 2);
     w = cv.clientWidth; h = cv.clientHeight;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -756,7 +760,7 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
                v: .25 + z * 1.1, a: .75 - z * .4, fase: Math.random() * 6.283, vento: aleat(.05, .3) };
     });
     // glitter espalhado pelo fundo inteiro, piscando
-    const n = Math.round((w * h) / (EH_CELULAR ? 2100 : 1700));
+    const n = Math.round((w * h) / (EH_CELULAR ? 2100 : 1700) * (leve ? .5 : 1));
     brilhos = Array.from({ length: n }, () => {
       const estrela = Math.random() < .08;
       return { x: Math.random() * w, y: Math.random() * h, vel: aleat(1.2, 4.5), fase: Math.random() * 6.283,
@@ -774,7 +778,7 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
     const c = caminhada, perp = c.ang + Math.PI / 2;
     const esc = (EH_CELULAR ? .74 : .96) * aleat(.9, 1.08);
     marcas.push(criarMarca(c.x + Math.cos(perp) * 13 * c.lado * esc, c.y + Math.sin(perp) * 13 * c.lado * esc,
-                           c.ang + Math.PI / 2 + aleat(-.15, .15), esc, VIDA_PEGADA, EH_CELULAR ? 50 : 72, agora));
+                           c.ang + Math.PI / 2 + aleat(-.15, .15), esc, VIDA_PEGADA, Math.round((EH_CELULAR ? 50 : 72) * (leve ? .5 : 1)), agora));
     const passoPx = (EH_CELULAR ? 62 : 86) * aleat(.92, 1.08);
     c.x += Math.cos(c.ang) * passoPx; c.y += Math.sin(c.ang) * passoPx;
     c.ang += aleat(-.22, .22); c.lado *= -1; c.n++;
@@ -793,8 +797,8 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
       if (dx * dx + dy * dy < distMin * distMin) return;
       const ang = Math.atan2(dy, dx) + Math.PI / 2;
       const noRastro = marcas.filter((m) => m.rastro);
-      if (noRastro.length >= MAX_RASTRO) marcas.splice(marcas.indexOf(noRastro[0]), 1);
-      const m = criarMarca(x, y, ang, (EH_CELULAR ? .48 : .55) * aleat(.9, 1.1), VIDA_RASTRO, EH_CELULAR ? 30 : 42, performance.now());
+      if (noRastro.length >= (leve ? MAX_RASTRO / 2 : MAX_RASTRO)) marcas.splice(marcas.indexOf(noRastro[0]), 1);
+      const m = criarMarca(x, y, ang, (EH_CELULAR ? .48 : .55) * aleat(.9, 1.1), VIDA_RASTRO, Math.round((EH_CELULAR ? 30 : 42) * (leve ? .5 : 1)), performance.now());
       m.rastro = true;
       marcas.push(m);
     }
@@ -807,11 +811,20 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
   window.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") rastro(e.clientX, e.clientY, 34); }, { passive: true });
   document.addEventListener("mouseleave", () => { ultimoPonto = null; });
 
-  let ultimo = 0;
+  let ultimo = 0, somaDt = 0, nDt = 0;
   function quadro(agora) {
     requestAnimationFrame(quadro);
     if (EH_CELULAR && agora - ultimo < 30) return;  // ~30 quadros/s no celular: poupa bateria
+    const dt = agora - ultimo;
     ultimo = agora;
+    // mede o ritmo por ~2 s; se estiver lento (< ~22 quadros/s), liga o modo leve uma vez
+    if (!leve && dt < 500) {
+      somaDt += dt; nDt++;
+      if (nDt >= 60) {
+        if (somaDt / nDt > 45) { leve = true; ajustar(); console.info("Glitter: modo leve ligado"); }
+        somaDt = 0; nDt = 0;
+      }
+    }
     if (agora >= proximo) passo(agora);
     ctx.clearRect(0, 0, w, h);
     const seg = agora / 1000;
@@ -893,7 +906,11 @@ const PRESENTES_EXEMPLO = [   // só no modo de teste (sem URL do script)
   { id: "ex2", nome: "Exemplo: luminária", foto: "", link: "https://www.amazon.com.br/", livre: false }
 ];
 
-async function carregarPresentes() {
+let ultimaCarga = 0;
+async function carregarPresentes(forcar) {
+  // reaproveita a lista se ela tem menos de 20 s (abrir/fechar o formulário várias vezes não gera vários pedidos)
+  if (!forcar && PRESENTES && Date.now() - ultimaCarga < 20000) { desenharGrade(); desenharEscolha(); return; }
+  ultimaCarga = Date.now();
   try {
     if (!CONFIG.urlScript) PRESENTES = PRESENTES_EXEMPLO;
     else {
@@ -910,8 +927,13 @@ function cartaoPresente(p, tag) {
   const el = document.createElement(tag);
   el.className = "presente";
   const foto = document.createElement("div"); foto.className = "foto";
-  if (https(p.foto)) { const img = document.createElement("img"); img.src = p.foto; img.alt = ""; img.loading = "lazy"; foto.append(img); }
-  else { const s = document.createElement("span"); s.className = "sem-foto"; s.textContent = "🎁"; foto.append(s); }
+  const semFoto = () => { foto.textContent = ""; const s = document.createElement("span"); s.className = "sem-foto"; s.textContent = "🎁"; foto.append(s); };
+  if (https(p.foto)) {
+    const img = document.createElement("img"); img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+    img.onerror = semFoto;          // link da foto quebrado/bloqueado: mostra o 🎁
+    img.src = p.foto; foto.append(img);
+  } else semFoto();
+  if (p.nome) el.title = p.nome;
   const nome = document.createElement("div"); nome.className = "nome"; nome.textContent = p.nome;
   el.append(foto, nome);
   if (https(p.link)) {
@@ -1015,7 +1037,9 @@ $("btnTirarAcomp").onclick = () => mostrarAcomp(false);
 
 // máscara de telefone: (47) 99999-9999
 $("telefone").addEventListener("input", (e) => {
-  let d = e.target.value.replace(/\D/g, "").slice(0, 11);
+  let d = e.target.value.replace(/\D/g, "");
+  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);   // colou com +55 na frente
+  d = d.slice(0, 11);
   let f = d;
   if (d.length > 2) f = `(${d.slice(0, 2)}) ${d.slice(2)}`;
   if (d.length > 7) f = `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
@@ -1045,9 +1069,11 @@ async function enviar(dados) {
   return r.json();
 }
 
+let enviando = false;
 $("formulario").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!validar()) return;
+  if (enviando || !validar()) return;   // ignora toques repetidos enquanto envia
+  enviando = true;
   const vai = statusAtual !== "nao";
   const dados = {
     status: statusAtual,
@@ -1066,7 +1092,7 @@ $("formulario").addEventListener("submit", async (e) => {
       $("erro").textContent = "Esse presente acabou de ser escolhido por outra pessoa. Escolha outro (ou nenhum) e envie de novo.";
       $("erro").classList.add("visivel");
       presenteEscolhido = "";
-      await carregarPresentes();
+      await carregarPresentes(true);
       return;
     }
     if (!resp || !resp.ok) throw new Error((resp && resp.erro) || "Falha ao salvar");
@@ -1077,12 +1103,13 @@ $("formulario").addEventListener("submit", async (e) => {
     if (!dados.acompanhante) mostrarAcomp(false);
     mostrarSucesso(registro);
     aplicarResposta(registro);
-    carregarPresentes();
+    carregarPresentes(true);
   } catch (err) {
     $("erro").textContent = "Não deu para enviar agora. Confira sua internet e tente de novo.";
     $("erro").classList.add("visivel");
     console.error(err);
   } finally {
+    enviando = false;
     btn.textContent = "Continuar"; validar();
   }
 });
@@ -1187,8 +1214,14 @@ carregarPresentes();
 
   $("btnCopiar").onclick = async () => {
     const link = location.href.split("#")[0];
-    try { await navigator.clipboard.writeText(link); toast("Link copiado!"); }
-    catch (e) { prompt("Copie o link:", link); }
+    try { await navigator.clipboard.writeText(link); toast("Link copiado!"); return; } catch (e) {}
+    // alternativa para navegadores que não liberam a área de transferência
+    const t = document.createElement("textarea");
+    t.value = link; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;top:0";
+    document.body.append(t); t.select(); t.setSelectionRange(0, link.length);
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    t.remove();
+    toast(ok ? "Link copiado!" : "Não deu para copiar. O link é: " + link);
   };
   $("btnCompartilhar").onclick = async () => {
     if (navigator.share) {
