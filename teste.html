@@ -444,7 +444,7 @@ qualquer coisa confirma comigo ou com o rafa se estiver na dúvida ;)</p>
         <input class="campo" id="nome" name="nome" placeholder="Seu nome" autocomplete="name" maxlength="80" required>
         <div class="telefone">
           <span class="ddi">BR +55</span>
-          <input class="campo" id="telefone" name="telefone" placeholder="Telefone" inputmode="tel" autocomplete="tel-national" maxlength="16" required>
+          <input class="campo" id="telefone" name="telefone" placeholder="Telefone" inputmode="tel" autocomplete="tel-national" maxlength="25" required>
         </div>
         <p class="ajuda">Só para a anfitriã falar com você sobre a festa. Sem spam.</p>
 
@@ -906,11 +906,13 @@ const PRESENTES_EXEMPLO = [   // só no modo de teste (sem URL do script)
   { id: "ex2", nome: "Exemplo: luminária", foto: "", link: "https://www.amazon.com.br/", livre: false }
 ];
 
-let ultimaCarga = 0;
+let ultimaCarga = 0, carregandoPresentes = false;
 async function carregarPresentes(forcar) {
   // reaproveita a lista se ela tem menos de 20 s (abrir/fechar o formulário várias vezes não gera vários pedidos)
   if (!forcar && PRESENTES && Date.now() - ultimaCarga < 20000) { desenharGrade(); desenharEscolha(); return; }
   ultimaCarga = Date.now();
+  carregandoPresentes = true;
+  if (!PRESENTES) { desenharGrade(); desenharEscolha(); }
   try {
     if (!CONFIG.urlScript) PRESENTES = PRESENTES_EXEMPLO;
     else {
@@ -919,6 +921,7 @@ async function carregarPresentes(forcar) {
       PRESENTES = Array.isArray(j.presentes) ? j.presentes : null;   // script antigo não manda a lista
     }
   } catch (e) { PRESENTES = null; console.warn("Lista de presentes indisponível", e); }
+  carregandoPresentes = false;
   desenharGrade();
   desenharEscolha();
 }
@@ -948,6 +951,7 @@ function cartaoPresente(p, tag) {
 function desenharGrade() {
   const g = $("gradePresentes"), aviso = $("avisoPresentes");
   g.innerHTML = ""; aviso.textContent = "";
+  if (carregandoPresentes && !PRESENTES) { aviso.textContent = "Carregando a lista…"; return; }
   if (!PRESENTES) { aviso.textContent = "A lista de presentes aparece aqui em breve."; return; }
   if (!PRESENTES.length) { aviso.textContent = "A lista de presentes ainda está sendo montada."; return; }
   const meu = (ler() || {}).presente;
@@ -967,6 +971,11 @@ function desenharGrade() {
 function desenharEscolha() {
   const caixa = $("escolhaPresentes");
   caixa.innerHTML = "";
+  if (carregandoPresentes && !PRESENTES) {
+    $("blocoPresente").hidden = false;
+    const v = document.createElement("p"); v.className = "vazio"; v.textContent = "Carregando os presentes…"; caixa.append(v);
+    return;
+  }
   $("blocoPresente").hidden = !PRESENTES || !PRESENTES.length;
   if (!PRESENTES) return;
   const meu = (ler() || {}).presente;
@@ -1085,9 +1094,16 @@ $("formulario").addEventListener("submit", async (e) => {
   };
   const btn = $("btnContinuar");
   btn.disabled = true; btn.textContent = "Enviando…";
+  // com muita gente respondendo ao mesmo tempo o Google enfileira: avisa que não travou
+  const aviso = setTimeout(() => { btn.textContent = "Ainda enviando…"; }, 4000);
   $("erro").classList.remove("visivel");
   try {
     const resp = await enviar(dados);
+    if (resp && resp.erro === "ocupado") {
+      $("erro").textContent = "Muita gente confirmando agora 😅 Espere alguns segundos e toque em Continuar de novo.";
+      $("erro").classList.add("visivel");
+      return;
+    }
     if (resp && resp.erro === "presente_indisponivel") {
       $("erro").textContent = "Esse presente acabou de ser escolhido por outra pessoa. Escolha outro (ou nenhum) e envie de novo.";
       $("erro").classList.add("visivel");
@@ -1109,6 +1125,7 @@ $("formulario").addEventListener("submit", async (e) => {
     $("erro").classList.add("visivel");
     console.error(err);
   } finally {
+    clearTimeout(aviso);
     enviando = false;
     btn.textContent = "Continuar"; validar();
   }
