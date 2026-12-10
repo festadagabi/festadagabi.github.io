@@ -33,7 +33,7 @@
   }
 
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: hidden; overflow-x: clip; }
   body {
     margin: 0;
     min-height: 100vh;
@@ -52,16 +52,17 @@
   #neve { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
   /* Granulado da neve: um ladrilho de ruído gerado por código, repetido na tela toda */
   #textura { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .9; background-size: 256px 256px; }
-  #baloes3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
-  #baloes { position: absolute; top: 0; left: 0; right: 0; height: 760px; z-index: 1; pointer-events: none; }
+  #baloes { position: absolute; top: 0; left: 0; right: 0; height: 760px; z-index: 1; pointer-events: none; overflow-x: clip; }
   #baloes-deriva { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
   .balao {
     position: absolute; left: var(--x); top: var(--y); width: var(--w);
     animation: subir 2.6s cubic-bezier(.17,.84,.32,1) var(--d) both;
   }
   .balao > div { animation: flutuar var(--f) ease-in-out var(--fd) infinite alternate; transform-origin: 50% 90%; }
-  .balao svg, .deriva svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .balao img, .deriva img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+  .fio { display: block; width: 14%; height: calc(var(--w) * .9); margin: -2px auto 0; overflow: visible; }
+  .fio path { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
   @keyframes subir {
     from { transform: translateY(110vh) rotate(var(--r)); }
     to   { transform: translateY(0) rotate(var(--r)); }
@@ -204,6 +205,62 @@
   body.respondido .ja-respondi { display: block; }
   body.respondido #rsvpInline { display: none; }
 
+  .link-info { color: var(--texto); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* seção que abre e fecha (como "sobre presentes" no Partiful) */
+  .secao {
+    background: rgba(255,255,255,.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-radius: 14px; margin: 0 0 30px; overflow: hidden;
+  }
+  .secao summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px; font-weight: 600; font-size: 15px;
+  }
+  .secao summary::-webkit-details-marker { display: none; }
+  .secao .marcador { width: 14px; height: 14px; }
+  .secao .seta { width: 18px; height: 18px; margin-left: auto; transition: transform .2s; }
+  .secao[open] .seta { transform: rotate(180deg); }
+  .texto-secao { margin: 0; padding: 0 16px 10px; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+  .dica-secao { margin: 0; padding: 0 16px 12px; font-size: 12px; color: var(--texto-suave); }
+  .grade-presentes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding: 0 16px 16px; }
+  .aviso-presentes { margin: 0; padding: 0 16px 16px; font-size: 13px; color: var(--texto-suave); }
+  .aviso-presentes:empty { display: none; }
+  .presente {
+    position: relative; background: #fff; border-radius: 10px; overflow: hidden;
+    display: flex; flex-direction: column; font-size: 13px; box-shadow: 0 2px 10px rgba(30,50,90,.08);
+  }
+  .presente .foto { aspect-ratio: 1; background: #f3f5f9; display: grid; place-items: center; }
+  .presente .foto img { width: 100%; height: 100%; object-fit: contain; }
+  .presente .foto .sem-foto { font-size: 30px; }
+  .presente .nome { padding: 8px 10px 2px; font-weight: 600; line-height: 1.3; }
+  .presente a { padding: 2px 10px 10px; color: var(--texto-suave); font-size: 12px; }
+  .presente.escolhido { opacity: .55; }
+  .presente .selo {
+    position: absolute; top: 8px; left: 8px; background: #111; color: #fff; font-size: 11px; font-weight: 600;
+    padding: 3px 8px; border-radius: 999px;
+  }
+
+  /* escolha de presente dentro do formulário */
+  #blocoPresente .rotulo-presente { margin-top: 22px; }
+  .rotulo-presente span { color: #7b808b; font-weight: 400; }
+  .escolha-presentes { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; }
+  .escolha-presentes .presente { flex: 0 0 120px; scroll-snap-align: start; border: 2px solid transparent; cursor: pointer; }
+  .escolha-presentes .presente[aria-pressed="true"] { border-color: #111; }
+  .escolha-presentes .presente[aria-pressed="true"]::after {
+    content: "✓"; position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+    background: #111; color: #fff; font-size: 13px; display: grid; place-items: center;
+  }
+  .escolha-presentes .vazio { font-size: 13px; color: #7b808b; padding: 6px 0; }
+  .formulario.nao .so-quem-vai { display: none; }
+
+  /* figurinha na confirmação: borda branca e inclinada, como adesivo */
+  .figurinha {
+    display: block; width: 150px; height: 150px; object-fit: cover; margin: 0 auto 18px;
+    border: 6px solid #fff; border-radius: 18px; box-shadow: 0 8px 24px rgba(30,40,70,.22);
+    transform: rotate(-4deg); animation: colar .45s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes colar { from { transform: rotate(-14deg) scale(.4); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+
   footer { text-align: center; font-size: 12px; color: var(--texto-suave); margin-top: 70px; }
 
   /* ---------- Janela de confirmação ---------- */
@@ -297,7 +354,6 @@
 
 <canvas id="neve" aria-hidden="true"></canvas>
 <div id="textura" aria-hidden="true"></div>
-<canvas id="baloes3d" aria-hidden="true"></canvas>
 <div id="baloes-deriva" aria-hidden="true"></div>
 <div id="baloes" aria-hidden="true"></div>
 <div class="nevoa-rodape" aria-hidden="true"></div>
@@ -345,7 +401,26 @@
     </div>
   </div>
 
-  <p class="descricao">você está convidado para celebrar meus 25 anos e a conquista do nosso ape!</p>
+  <div class="linha-info">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+    <a href="#presentes" id="linkPresentes" class="link-info">veja aqui o que comprar</a>
+  </div>
+
+  <p class="descricao">você está convidado para celebrar meus 25 anos e a conquista do nosso primeiro apê!</p>
+
+  <details class="secao" id="presentes">
+    <summary>
+      <svg class="marcador" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>
+      <span>sobre presentes</span>
+      <svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </summary>
+    <p class="texto-secao">caso você possa nos presentear, prefira coisas para nosso novo apê.
+reuni uma lista das coisas que eu quero/preciso de acordo com o meu gosto, por favor se atenha a lista porque eu sou chatinha.
+qualquer coisa confirma comigo ou com o rafa se estiver na dúvida ;)</p>
+    <p class="dica-secao">Para escolher um presente, confirme sua presença: a escolha fica no formulário, e o presente sai da lista para ninguém repetir.</p>
+    <div class="grade-presentes" id="gradePresentes"></div>
+    <p class="aviso-presentes" id="avisoPresentes"></p>
+  </details>
 
   <div class="rsvp" id="rsvpInline"></div>
   <div class="ja-respondi" id="jaRespondi">
@@ -370,6 +445,7 @@
         </div>
         <p class="ajuda">Só para a anfitriã falar com você sobre a festa. Sem spam.</p>
 
+        <div class="so-quem-vai">
         <p class="rotulo">Seu acompanhante</p>
         <button type="button" class="botao-cinza" id="btnAcomp">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8" stroke-dasharray="none"/></svg>
@@ -378,6 +454,11 @@
         <div class="acompanhante" id="caixaAcomp">
           <input class="campo" id="acompanhante" placeholder="Nome do acompanhante" maxlength="80">
           <button type="button" id="btnTirarAcomp" aria-label="Remover acompanhante">×</button>
+        </div>
+        <div id="blocoPresente" hidden>
+          <p class="rotulo rotulo-presente">Quer escolher um presente? <span>(opcional)</span></p>
+          <div class="escolha-presentes" id="escolhaPresentes"></div>
+        </div>
         </div>
 
         <textarea class="campo" id="comentario" rows="1" placeholder="+ Deixe um recado" maxlength="500"></textarea>
@@ -390,13 +471,18 @@
     </form>
 
     <div class="sucesso" id="sucesso" aria-live="polite">
-      <div class="bolha" id="bolhaSucesso" aria-hidden="true"></div>
+      <img class="figurinha" id="figurinha" alt="" width="150" height="150">
       <h2 id="tituloSucesso"></h2>
       <p id="textoSucesso"></p>
       <div class="caixa-endereco" id="caixaEndereco" hidden>
         <strong>Endereço</strong>
         <span id="enderecoTexto"></span><br>
         <a id="enderecoMapa" target="_blank" rel="noopener">Abrir no mapa →</a>
+      </div>
+      <div class="caixa-endereco caixa-presente" id="caixaPresente" hidden>
+        <strong>Seu presente</strong>
+        <span id="presenteTexto"></span><br>
+        <a id="presenteLink" target="_blank" rel="noopener">Ver o modelo →</a>
       </div>
       <button class="continuar" id="btnFechar">Fechar</button>
     </div>
@@ -470,40 +556,7 @@ const reduzirMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").m
     </div>`;
 })();
 
-/* ---------- balões ---------- */
-const CORES = {
-  rosa:   ["#fff0f7", "#f472b0", "#c2407f", "#ffc2de"],
-  dourado:["#fffbe6", "#f7cf4f", "#d29a1e", "#fff0b0"],
-  azul:   ["#eef7ff", "#5a9cf5", "#2a62c4", "#b5dcff"],
-  lilas:  ["#faf0ff", "#bd7cf5", "#8040c9", "#e8c8ff"],
-  coral:  ["#fff2ec", "#f88d6a", "#cf5a3a", "#ffcdb8"],
-  limao:  ["#fdffe8", "#dceb62", "#a9b92d", "#f3fab8"]
-};
-function defsBaloes() {
-  let s = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>';
-  for (const [nome, [claro, base, escuro, borda]] of Object.entries(CORES)) {
-    s += `<radialGradient id="b-${nome}" cx="36%" cy="30%" r="78%">
-            <stop offset="0" stop-color="${claro}"/><stop offset=".42" stop-color="${base}"/>
-            <stop offset=".82" stop-color="${escuro}"/><stop offset="1" stop-color="${borda}"/></radialGradient>`;
-  }
-  s += `<linearGradient id="b-iris" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#7ff3ff" stop-opacity=".0"/><stop offset=".45" stop-color="#ff9ff0" stop-opacity=".18"/>
-          <stop offset=".7" stop-color="#9fffe0" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <radialGradient id="b-luz" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        </defs></svg>`;
-  document.body.insertAdjacentHTML("afterbegin", s);
-}
-function svgBalao(cor) {
-  return `<svg viewBox="0 0 100 160">
-    <path d="M50 124 C 44 136, 58 144, 49 160" stroke="rgba(255,255,255,.75)" stroke-width="1" fill="none"/>
-    <path d="M45 129 L50 121 L55 129 Z" fill="url(#b-${cor})"/>
-    <path d="M50 3 C 80 3, 97 28, 97 57 C 97 90, 71 118, 50 123 C 29 118, 3 90, 3 57 C 3 28, 20 3, 50 3 Z" fill="url(#b-${cor})"/>
-    <path d="M50 3 C 80 3, 97 28, 97 57 C 97 90, 71 118, 50 123 C 29 118, 3 90, 3 57 C 3 28, 20 3, 50 3 Z" fill="url(#b-iris)"/>
-    <ellipse cx="32" cy="34" rx="11" ry="20" fill="url(#b-luz)" transform="rotate(-28 32 34)"/>
-    <ellipse cx="70" cy="88" rx="5" ry="9" fill="url(#b-luz)" opacity=".45" transform="rotate(-30 70 88)"/>
-  </svg>`;
-}
-/* ---------- posições dos balões (usadas pelo 3D e pela versão reserva em desenho) ---------- */
+/* ---------- balões (imagens geradas a partir do modelo 3D, animadas em CSS) ---------- */
 // x = posição horizontal (% da largura), y = altura (px), w = largura (px), r = inclinação, d = atraso da subida
 const BALOES = [
   { c: "rosa",    x: -3, y: 20,  w: 120, r: -10, d: .00 },
@@ -524,21 +577,19 @@ const BALOES = [
 const BALOES_DERIVA = [{ c: "lilas", x: 68, w: 110, dur: 26, d: 5 }, { c: "rosa", x: 18, w: 90, dur: 30, d: 17 }];
 const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPhone|iPad|Android/i.test(navigator.userAgent);
 
-/* Versão reserva (desenho), usada só se o aparelho não rodar 3D */
-window.baloesSVG = function () {
-  if (window.baloesSVG.feito) return;
-  window.baloesSVG.feito = true;
-  CORES.prata = ["#ffffff", "#cfd7e0", "#8a96a6", "#eef2f6"];
-  defsBaloes();
+(function montarBaloes() {
   const pequeno = window.innerWidth < 600;
   const k = pequeno ? 0.62 : 1;
+  // fio do balão: uma linha fina ondulada, desenhada embaixo da imagem
+  const fio = '<svg class="fio" viewBox="0 0 20 120" preserveAspectRatio="none"><path d="M10 0 C 4 30, 16 60, 9 120" /></svg>';
+  const balao = (cor) => `<img src="img/balao-${cor}.webp" alt="" draggable="false" decoding="async">${fio}`;
   const caixa = $("baloes");
   BALOES.forEach((b, i) => {
-    if (pequeno && i % 3 === 2) return;
+    if (pequeno && i % 3 === 2) return; // menos balões no celular
     const el = document.createElement("div");
     el.className = "balao";
     el.style.cssText = `--x:${b.x}%;--y:${b.y * k}px;--w:${b.w * k}px;--r:${b.r}deg;--d:${b.d}s;--f:${5 + (i % 4)}s;--fd:${-i * 0.7}s`;
-    el.innerHTML = `<div>${svgBalao(b.c)}</div>`;
+    el.innerHTML = `<div>${balao(b.c)}</div>`;
     caixa.appendChild(el);
   });
   const deriva = $("baloes-deriva");
@@ -546,14 +597,12 @@ window.baloesSVG = function () {
     const el = document.createElement("div");
     el.className = "deriva";
     el.style.cssText = `--x:${b.x}%;--w:${b.w * k}px;--dur:${b.dur}s;--d:${b.d}s`;
-    el.innerHTML = svgBalao(b.c);
+    el.innerHTML = balao(b.c);
     deriva.appendChild(el);
   });
-};
-// Se o 3D não confirmar que subiu em 8 s (rede lenta, aparelho antigo), mostra a versão reserva
-setTimeout(() => { if (!window.__baloes3d) window.baloesSVG(); }, 8000);
+})();
 
-/* ---------- textura granulada da neve (gerada uma vez, repetida como ladrilho) ---------- */
+/* ---------- textura de neve com glitter (gerada uma vez, repetida como ladrilho) ---------- */
 (function textura() {
   const t = 256, c = document.createElement("canvas");
   c.width = c.height = t;
@@ -562,28 +611,30 @@ setTimeout(() => { if (!window.__baloes3d) window.baloesSVG(); }, 8000);
   for (let i = 0; i < d.length; i += 4) {
     const r = Math.random();
     let cor = [255, 255, 255], a = 0;
-    if (r > .988)      a = 150 + Math.random() * 105;              // cristal brilhante
-    else if (r > .93)  a = 30 + Math.random() * 45;                // brilho fraco
+    if (r > .982)      a = 170 + Math.random() * 85;               // cristal brilhante
+    else if (r > .92)  a = 35 + Math.random() * 50;                // brilho fraco
     else if (r < .07) { cor = [110, 125, 165]; a = 12 + Math.random() * 16; } // pontinho de sombra
     d[i] = cor[0]; d[i + 1] = cor[1]; d[i + 2] = cor[2]; d[i + 3] = a;
   }
   x.putImageData(img, 0, 0);
-  // pequenos aglomerados de neve (2–3 px), como no granulado de uma foto
-  for (let i = 0; i < 260; i++) {
-    x.globalAlpha = .25 + Math.random() * .45;
-    x.fillStyle = "#fff";
-    x.beginPath(); x.arc(Math.random() * t, Math.random() * t, .5 + Math.random() * .8, 0, 6.283); x.fill();
+  // glitter holográfico parado (pontinhos coloridos), por baixo do glitter que pisca
+  const holo = ["#ffffff", "#ffd6f2", "#d6f4ff", "#e8dcff", "#fff4c9"];
+  for (let i = 0; i < 420; i++) {
+    x.globalAlpha = .35 + Math.random() * .55;
+    x.fillStyle = holo[Math.floor(Math.random() * holo.length)];
+    x.beginPath(); x.arc(Math.random() * t, Math.random() * t, .45 + Math.random() * .9, 0, 6.283); x.fill();
   }
   $("textura").style.backgroundImage = `url(${c.toDataURL()})`;
 })();
 
-/* ---------- neve: pegadas que aparecem e somem + flocos desfocados + cintilação ---------- */
+/* ---------- glitter que pisca: fundo, pegadas e rastro do dedo/mouse + flocos desfocados ---------- */
 (function neve() {
   const cv = $("neve"), ctx = cv.getContext("2d");
   let w = 0, h = 0, dpr = 1;
   const aleat = (a, b) => a + Math.random() * (b - a);
+  const sorteia = (lista) => lista[Math.floor(Math.random() * lista.length)];
 
-  // --- sprites pré-desenhados (desenhar imagem pronta é bem mais leve que gradiente a cada quadro)
+  // ----- sprites pré-desenhados (desenhar imagem pronta é bem mais leve que desenhar forma a cada quadro)
   function spriteFloco(raio, desfoque) {
     const s = Math.ceil((raio + desfoque) * 2) + 2, c = document.createElement("canvas");
     c.width = c.height = s;
@@ -595,9 +646,34 @@ setTimeout(() => { if (!window.__baloes3d) window.baloesSVG(); }, 8000);
     x.fillStyle = g; x.fillRect(0, 0, s, s);
     return c;
   }
+  // grão de glitter: ponto com brilho em volta, numa cor holográfica
+  function spriteGrao(cor) {
+    const s = 12, c = document.createElement("canvas"); c.width = c.height = s;
+    const x = c.getContext("2d"), g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    g.addColorStop(0, "#fff"); g.addColorStop(.22, cor); g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g; x.fillRect(0, 0, s, s);
+    return c;
+  }
+  // estrelinha de 4 pontas (o brilho clássico dos anos 2000)
+  function spriteEstrela(cor) {
+    const s = 22, c = document.createElement("canvas"); c.width = c.height = s;
+    const x = c.getContext("2d"), m = s / 2;
+    const g = x.createRadialGradient(m, m, 0, m, m, m); g.addColorStop(0, "#fff"); g.addColorStop(.35, cor); g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g;
+    x.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * 6.283 - Math.PI / 2, r = i % 2 ? 1.6 : m;
+      x.lineTo(m + Math.cos(a) * r, m + Math.sin(a) * r);
+    }
+    x.closePath(); x.fill();
+    return c;
+  }
+  const CORES_GLITTER = ["#ffffff", "#ffffff", "#ffffff", "#ff9fe0", "#8fe3ff", "#c7a6ff", "#ffe28a", "#9fffe4", "#ffb8d9"];
+  const GRAOS = CORES_GLITTER.map(spriteGrao);
+  const ESTRELAS = CORES_GLITTER.map(spriteEstrela);
 
-  // Pegada: forma irregular desenhada pequena e ampliada (borda macia natural), depois granulada
-  function spritePegada() {
+  // base da pegada: mancha azul macia e irregular (desenhada pequena e ampliada = borda suave)
+  function spriteBase() {
     const W = 60, H = 76;
     const baixa = document.createElement("canvas"); baixa.width = W / 4; baixa.height = H / 4;
     const b = baixa.getContext("2d"); b.scale(.25, .25);
@@ -608,33 +684,64 @@ setTimeout(() => { if (!window.__baloes3d) window.baloesSVG(); }, 8000);
       pts.push([cx + Math.cos(a) * 15 * ruido, cy + Math.sin(a) * 21 * ruido]);
     }
     const contorno = (k) => { b.beginPath(); pts.forEach(([px, py], i) => { const X = cx + (px - cx) * k, Y = cy + (py - cy) * k; i ? b.lineTo(X, Y) : b.moveTo(X, Y); }); b.closePath(); };
-    // neve empurrada para fora (borda clara)
-    contorno(1.28); b.fillStyle = "rgba(255,255,255,.45)"; b.fill();
-    // afundado
-    let g = b.createRadialGradient(cx, cy - 2, 2, cx, cy, 24);
-    g.addColorStop(0, "rgba(38,86,200,.95)"); g.addColorStop(.65, "rgba(70,122,222,.75)"); g.addColorStop(1, "rgba(110,156,236,.35)");
+    contorno(1.25); b.fillStyle = "rgba(255,255,255,.4)"; b.fill();
+    const g = b.createRadialGradient(cx, cy - 2, 2, cx, cy, 24);
+    g.addColorStop(0, "rgba(60,110,215,.7)"); g.addColorStop(.7, "rgba(95,145,230,.5)"); g.addColorStop(1, "rgba(130,170,240,.2)");
     contorno(1); b.fillStyle = g; b.fill();
-    // bolsões mais fundos, em posições aleatórias (nada de "dedinhos")
-    for (let i = 0; i < 3; i++) {
-      const ex = cx + aleat(-7, 7), ey = cy + aleat(-11, 11), er = aleat(4, 8);
-      g = b.createRadialGradient(ex, ey, 0, ex, ey, er);
-      g.addColorStop(0, "rgba(20,60,170,.7)"); g.addColorStop(1, "rgba(20,60,170,0)");
-      b.fillStyle = g; b.fillRect(ex - er, ey - er, er * 2, er * 2);
-    }
     const c = document.createElement("canvas"); c.width = W * 2; c.height = H * 2;
-    const x = c.getContext("2d");
-    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
     x.drawImage(baixa, 0, 0, W * 2, H * 2);
-    // granulado: tira pontinhos e acrescenta cristais, para parecer neve de verdade
     x.globalCompositeOperation = "destination-out";
-    for (let i = 0; i < 520; i++) { x.globalAlpha = aleat(.2, .75); x.beginPath(); x.arc(aleat(0, W * 2), aleat(0, H * 2), aleat(.6, 1.8), 0, 6.283); x.fill(); }
-    x.globalCompositeOperation = "source-over";
-    x.fillStyle = "#fff";
-    for (let i = 0; i < 90; i++) { x.globalAlpha = aleat(.3, .8); x.beginPath(); x.arc(aleat(0, W * 2), aleat(0, H * 2), aleat(.5, 1.2), 0, 6.283); x.fill(); }
+    for (let i = 0; i < 380; i++) { x.globalAlpha = aleat(.2, .7); x.beginPath(); x.arc(aleat(0, W * 2), aleat(0, H * 2), aleat(.6, 1.6), 0, 6.283); x.fill(); }
     return c;
   }
-  const SPRITES_PEGADA = Array.from({ length: 8 }, spritePegada);
-  const SPRITE_BRILHO = spriteFloco(.7, 2.2);
+  const BASES = Array.from({ length: 6 }, spriteBase);
+
+  // ----- marca na neve (pegada ou rastro): base azul + grãos de glitter que piscam
+  function criarMarca(px, py, rot, esc, vida, nGraos, agora) {
+    const graos = [];
+    for (let i = 0; i < nGraos; i++) {
+      const a = Math.random() * 6.283, r = Math.sqrt(Math.random());   // espalha uniforme dentro da forma
+      const estrela = Math.random() < .2;
+      graos.push({
+        x: Math.cos(a) * r * 14, y: Math.sin(a) * r * 19,              // posição final (dentro da pegada)
+        sx: Math.cos(a) * aleat(20, 46), sy: Math.sin(a) * aleat(26, 56) - aleat(6, 22), // de onde "cai" (glitter jogado)
+        img: estrela ? sorteia(ESTRELAS) : sorteia(GRAOS), estrela,
+        tam: estrela ? aleat(10, 17) : aleat(3.5, 7.5),
+        vel: aleat(3, 9), fase: Math.random() * 6.283, giro: aleat(-1, 1)
+      });
+    }
+    return { x: px, y: py, rot, esc, base: sorteia(BASES), nasce: agora, graos, ...vida };
+  }
+
+  function desenharMarca(m, agora) {
+    const t = agora - m.nasce, total = m.pop + m.segura + m.some;
+    if (t > total) return false;
+    let a, s, chegada;
+    if (t < m.pop) { const k = Math.max(0, t) / m.pop; a = Math.max(.05, k); s = .8 + .26 * Math.sin(k * Math.PI * .75); chegada = 1 - Math.pow(1 - k, 3); }
+    else if (t < m.pop + m.segura) { a = 1; s = 1; chegada = 1; }
+    else { a = 1 - (t - m.pop - m.segura) / m.some; s = 1; chegada = 1; }
+    const seg = agora / 1000;
+    ctx.save();
+    ctx.translate(m.x, m.y); ctx.rotate(m.rot); ctx.scale(m.esc * s, m.esc * s);
+    ctx.globalAlpha = a * .6;
+    ctx.drawImage(m.base, -30, -38, 60, 76);
+    // glitter: cada grão pisca no seu próprio ritmo; no "pop" eles chegam voando
+    for (const g of m.graos) {
+      const pisca = .3 + .7 * Math.pow(Math.abs(Math.sin(seg * g.vel + g.fase)), 5);
+      const gx = g.sx + (g.x - g.sx) * chegada, gy = g.sy + (g.y - g.sy) * chegada;
+      ctx.globalAlpha = a * pisca;
+      if (g.estrela) {
+        const tam = g.tam * (.6 + .6 * pisca);
+        ctx.save(); ctx.translate(gx, gy); ctx.rotate(seg * g.giro);
+        ctx.drawImage(g.img, -tam / 2, -tam / 2, tam, tam); ctx.restore();
+      } else {
+        ctx.drawImage(g.img, gx - g.tam / 2, gy - g.tam / 2, g.tam, g.tam);
+      }
+    }
+    ctx.restore();
+    return true;
+  }
 
   let flocos = [], brilhos = [];
   function ajustar() {
@@ -642,28 +749,32 @@ setTimeout(() => { if (!window.__baloes3d) window.baloesSVG(); }, 8000);
     w = cv.clientWidth; h = cv.clientHeight;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const nFlocos = EH_CELULAR ? 22 : 42;
-    flocos = Array.from({ length: nFlocos }, () => {
+    flocos = Array.from({ length: EH_CELULAR ? 22 : 42 }, () => {
       const z = Math.random();                       // 0 = longe (pequeno, nítido), 1 = perto (grande, desfocado)
       const raio = 1 + z * z * 5, desfoque = .6 + z * z * 9;
       return { x: Math.random() * w, y: Math.random() * h, z, img: spriteFloco(raio, desfoque),
                v: .25 + z * 1.1, a: .75 - z * .4, fase: Math.random() * 6.283, vento: aleat(.05, .3) };
     });
-    brilhos = Array.from({ length: EH_CELULAR ? 35 : 75 }, () => ({ x: Math.random() * w, y: Math.random() * h, vel: aleat(.6, 1.6), fase: Math.random() * 6.283 }));
+    // glitter espalhado pelo fundo inteiro, piscando
+    const n = Math.round((w * h) / (EH_CELULAR ? 2100 : 1700));
+    brilhos = Array.from({ length: n }, () => {
+      const estrela = Math.random() < .08;
+      return { x: Math.random() * w, y: Math.random() * h, vel: aleat(1.2, 4.5), fase: Math.random() * 6.283,
+               img: estrela ? sorteia(ESTRELAS) : sorteia(GRAOS), estrela, tam: estrela ? aleat(10, 18) : aleat(3, 6.5) };
+    });
   }
 
-  // --- caminhada: uma sequência de passos, alternando os lados
-  const pegadas = [];
+  // ----- pegadas: uma caminhada de passos alternados
+  const marcas = [];
+  const VIDA_PEGADA = { pop: 320, segura: 900, some: 2600 };
+  const VIDA_RASTRO = { pop: 180, segura: 350, some: 1500 };
   let caminhada = null, proximo = 1200;
   function passo(agora) {
-    if (!caminhada) {
-      caminhada = { x: aleat(.08, .92) * w, y: aleat(.2, .95) * h, ang: Math.random() * 6.283, n: 0, total: 5 + Math.floor(Math.random() * 6), lado: 1 };
-    }
+    if (!caminhada) caminhada = { x: aleat(.08, .92) * w, y: aleat(.2, .95) * h, ang: Math.random() * 6.283, n: 0, total: 5 + Math.floor(Math.random() * 6), lado: 1 };
     const c = caminhada, perp = c.ang + Math.PI / 2;
-    const escala = (EH_CELULAR ? .62 : .82) * aleat(.9, 1.08);
-    pegadas.push({ x: c.x + Math.cos(perp) * 13 * c.lado * escala, y: c.y + Math.sin(perp) * 13 * c.lado * escala,
-                   rot: c.ang + Math.PI / 2 + aleat(-.15, .15), esc: escala,
-                   img: SPRITES_PEGADA[Math.floor(Math.random() * SPRITES_PEGADA.length)], nasce: agora });
+    const esc = (EH_CELULAR ? .74 : .96) * aleat(.9, 1.08);
+    marcas.push(criarMarca(c.x + Math.cos(perp) * 13 * c.lado * esc, c.y + Math.sin(perp) * 13 * c.lado * esc,
+                           c.ang + Math.PI / 2 + aleat(-.15, .15), esc, VIDA_PEGADA, EH_CELULAR ? 50 : 72, agora));
     const passoPx = (EH_CELULAR ? 62 : 86) * aleat(.92, 1.08);
     c.x += Math.cos(c.ang) * passoPx; c.y += Math.sin(c.ang) * passoPx;
     c.ang += aleat(-.22, .22); c.lado *= -1; c.n++;
@@ -672,20 +783,29 @@ setTimeout(() => { if (!window.__baloes3d) window.baloesSVG(); }, 8000);
     else proximo = agora + aleat(480, 640);
   }
 
-  const POP = 240, SEGURA = 700, SOME = 2600;
-  function desenharPegada(p, agora) {
-    const t = agora - p.nasce;
-    let a, s;
-    if (t < POP) { const k = Math.max(0, t) / POP; a = Math.max(.05, k); s = .8 + .26 * Math.sin(k * Math.PI * .75); } // "pop" com leve passada do tamanho
-    else if (t < POP + SEGURA) { a = 1; s = 1; }
-    else { a = 1 - (t - POP - SEGURA) / SOME; s = 1; if (a <= 0) return false; }
-    ctx.save();
-    ctx.globalAlpha = a * .85;
-    ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(p.esc * s, p.esc * s);
-    ctx.drawImage(p.img, -30, -38, 60, 76);
-    ctx.restore();
-    return true;
+  // ----- rastro: a neve afunda onde o dedo (ou o mouse) passa
+  const MAX_RASTRO = EH_CELULAR ? 18 : 30;
+  let ultimoPonto = null;
+  function rastro(x, y, distMin) {
+    if (reduzirMovimento) return;
+    if (ultimoPonto) {
+      const dx = x - ultimoPonto.x, dy = y - ultimoPonto.y;
+      if (dx * dx + dy * dy < distMin * distMin) return;
+      const ang = Math.atan2(dy, dx) + Math.PI / 2;
+      const noRastro = marcas.filter((m) => m.rastro);
+      if (noRastro.length >= MAX_RASTRO) marcas.splice(marcas.indexOf(noRastro[0]), 1);
+      const m = criarMarca(x, y, ang, (EH_CELULAR ? .48 : .55) * aleat(.9, 1.1), VIDA_RASTRO, EH_CELULAR ? 30 : 42, performance.now());
+      m.rastro = true;
+      marcas.push(m);
+    }
+    ultimoPonto = { x, y };
   }
+  // "passive: true" = não atrapalha a rolagem da página
+  window.addEventListener("touchstart", (e) => { const t = e.touches[0]; ultimoPonto = { x: t.clientX, y: t.clientY }; }, { passive: true });
+  window.addEventListener("touchmove", (e) => { const t = e.touches[0]; rastro(t.clientX, t.clientY, 30); }, { passive: true });
+  window.addEventListener("touchend", () => { ultimoPonto = null; }, { passive: true });
+  window.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") rastro(e.clientX, e.clientY, 34); }, { passive: true });
+  document.addEventListener("mouseleave", () => { ultimoPonto = null; });
 
   let ultimo = 0;
   function quadro(agora) {
@@ -694,13 +814,16 @@ setTimeout(() => { if (!window.__baloes3d) window.baloesSVG(); }, 8000);
     ultimo = agora;
     if (agora >= proximo) passo(agora);
     ctx.clearRect(0, 0, w, h);
-    for (let i = pegadas.length - 1; i >= 0; i--) if (!desenharPegada(pegadas[i], agora)) pegadas.splice(i, 1);
     const seg = agora / 1000;
+    // glitter do fundo
     for (const b of brilhos) {
-      const a = Math.pow(Math.max(0, Math.sin(seg * b.vel + b.fase)), 14);
-      if (a < .02) continue;
-      ctx.globalAlpha = a; ctx.drawImage(SPRITE_BRILHO, b.x - 3, b.y - 3);
+      const a = Math.pow(Math.abs(Math.sin(seg * b.vel + b.fase)), 8);
+      if (a < .04) continue;
+      ctx.globalAlpha = a;
+      const tam = b.estrela ? b.tam * (.5 + .5 * a) : b.tam;
+      ctx.drawImage(b.img, b.x - tam / 2, b.y - tam / 2, tam, tam);
     }
+    for (let i = marcas.length - 1; i >= 0; i--) if (!desenharMarca(marcas[i], agora)) marcas.splice(i, 1);
     for (const f of flocos) {
       f.y += f.v; f.x += Math.sin(seg * .8 + f.fase) * .3 * (1 + f.z) + f.vento;
       if (f.y > h + 30) { f.y = -30; f.x = Math.random() * w; }
@@ -713,9 +836,9 @@ setTimeout(() => { if (!window.__baloes3d) window.baloesSVG(); }, 8000);
 
   window.addEventListener("resize", () => { if (Math.abs(cv.clientWidth - w) > 1 || Math.abs(cv.clientHeight - h) > 120) ajustar(); });
   ajustar();
-  if (reduzirMovimento) {        // sem animação: só algumas pegadas paradas
-    for (let i = 0; i < 6; i++) passo(-POP - 1);
-    pegadas.forEach((p) => desenharPegada(p, 0));
+  if (reduzirMovimento) {        // sem animação: algumas pegadas paradas
+    for (let i = 0; i < 6; i++) passo(-VIDA_PEGADA.pop - 1);
+    marcas.forEach((m) => desenharMarca(m, 0));
     return;
   }
   requestAnimationFrame(quadro);
@@ -759,11 +882,100 @@ bolhas($("rsvpModal"), escolher, true);
   setTimeout(flutuante.atualizar, 1200);
 })();
 
+/* ---------- lista de presentes ---------- */
+// Vem da aba "Presentes" da planilha. Cada item: { id, nome, foto, link, livre }
+let PRESENTES = null;          // null = ainda não carregou / indisponível
+let presenteEscolhido = "";    // id escolhido no formulário
+const https = (u) => typeof u === "string" && u.startsWith("https://");
+
+const PRESENTES_EXEMPLO = [   // só no modo de teste (sem URL do script)
+  { id: "ex1", nome: "Exemplo: jogo de taças", foto: "", link: "https://www.amazon.com.br/", livre: true },
+  { id: "ex2", nome: "Exemplo: luminária", foto: "", link: "https://www.amazon.com.br/", livre: false }
+];
+
+async function carregarPresentes() {
+  try {
+    if (!CONFIG.urlScript) PRESENTES = PRESENTES_EXEMPLO;
+    else {
+      const r = await fetch(CONFIG.urlScript + "?acao=presentes");
+      const j = await r.json();
+      PRESENTES = Array.isArray(j.presentes) ? j.presentes : null;   // script antigo não manda a lista
+    }
+  } catch (e) { PRESENTES = null; console.warn("Lista de presentes indisponível", e); }
+  desenharGrade();
+  desenharEscolha();
+}
+
+function cartaoPresente(p, tag) {
+  const el = document.createElement(tag);
+  el.className = "presente";
+  const foto = document.createElement("div"); foto.className = "foto";
+  if (https(p.foto)) { const img = document.createElement("img"); img.src = p.foto; img.alt = ""; img.loading = "lazy"; foto.append(img); }
+  else { const s = document.createElement("span"); s.className = "sem-foto"; s.textContent = "🎁"; foto.append(s); }
+  const nome = document.createElement("div"); nome.className = "nome"; nome.textContent = p.nome;
+  el.append(foto, nome);
+  if (https(p.link)) {
+    const a = document.createElement("a"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "ver o modelo ↗";
+    a.addEventListener("click", (e) => e.stopPropagation());   // abrir o link não marca o presente
+    el.append(a);
+  }
+  return el;
+}
+
+// grade na seção "sobre presentes": todos os itens, com selo nos já escolhidos (sem dizer por quem)
+function desenharGrade() {
+  const g = $("gradePresentes"), aviso = $("avisoPresentes");
+  g.innerHTML = ""; aviso.textContent = "";
+  if (!PRESENTES) { aviso.textContent = "A lista de presentes aparece aqui em breve."; return; }
+  if (!PRESENTES.length) { aviso.textContent = "A lista de presentes ainda está sendo montada."; return; }
+  const meu = (ler() || {}).presente;
+  PRESENTES.forEach((p) => {
+    const el = cartaoPresente(p, "div");
+    if (!p.livre) {
+      el.classList.add("escolhido");
+      const selo = document.createElement("span"); selo.className = "selo";
+      selo.textContent = p.id === meu ? "seu presente" : "já escolhido";
+      el.append(selo);
+    }
+    g.append(el);
+  });
+}
+
+// escolha dentro do formulário: só os livres + o que a própria pessoa já tinha escolhido
+function desenharEscolha() {
+  const caixa = $("escolhaPresentes");
+  caixa.innerHTML = "";
+  $("blocoPresente").hidden = !PRESENTES || !PRESENTES.length;
+  if (!PRESENTES) return;
+  const meu = (ler() || {}).presente;
+  const opcoes = PRESENTES.filter((p) => p.livre || p.id === meu);
+  if (!opcoes.length) { const v = document.createElement("p"); v.className = "vazio"; v.textContent = "Todos os presentes já foram escolhidos 💛"; caixa.append(v); return; }
+  opcoes.forEach((p) => {
+    const el = cartaoPresente(p, "div");
+    el.setAttribute("role", "button"); el.tabIndex = 0;
+    el.setAttribute("aria-pressed", String(p.id === presenteEscolhido));
+    const alternar = () => {
+      presenteEscolhido = presenteEscolhido === p.id ? "" : p.id;   // toque de novo desmarca
+      caixa.querySelectorAll(".presente").forEach((b) => b.setAttribute("aria-pressed", "false"));
+      if (presenteEscolhido) el.setAttribute("aria-pressed", "true");
+    };
+    el.addEventListener("click", alternar);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } });
+    caixa.append(el);
+  });
+}
+$("linkPresentes").addEventListener("click", (e) => {
+  e.preventDefault();
+  $("presentes").open = true;
+  $("presentes").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
 /* ---------- janela de confirmação ---------- */
 let statusAtual = "vou";
 function escolher(status) {
   statusAtual = status;
   document.querySelectorAll("#rsvpModal .bolha").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.status === status)));
+  $("formulario").classList.toggle("nao", status === "nao");   // "Não vou": some acompanhante e presente
 }
 function abrirModal(status) {
   const anterior = ler();
@@ -773,7 +985,10 @@ function abrirModal(status) {
     $("comentario").value = anterior.comentario || "";
     if (anterior.acompanhante) { mostrarAcomp(true); $("acompanhante").value = anterior.acompanhante; }
   }
+  presenteEscolhido = (anterior && anterior.presente) || "";
   escolher(status || (anterior && anterior.status) || "vou");
+  desenharEscolha();
+  carregarPresentes();          // atualiza a lista (alguém pode ter escolhido algo agora há pouco)
   $("modal").classList.remove("feito");
   $("erro").classList.remove("visivel");
   validar();
@@ -819,8 +1034,10 @@ async function enviar(dados) {
   if (!CONFIG.urlScript) {
     // modo de teste: finge que enviou
     await new Promise((r) => setTimeout(r, 700));
+    const p = PRESENTES_EXEMPLO.find((x) => x.id === dados.presente);
     return { ok: true, endereco: dados.status === "nao" ? "" : "Rua de Teste, 123 · Itajaí, SC (endereço de exemplo)",
-             mapa: "https://www.google.com/maps/search/?api=1&query=Itaja%C3%AD%2C%20SC" };
+             mapa: "https://www.google.com/maps/search/?api=1&query=Itaja%C3%AD%2C%20SC",
+             presente: p ? { id: p.id, nome: p.nome, link: p.link } : null };
   }
   // Content-Type text/plain evita o "preflight" de CORS, que o Apps Script não responde
   const r = await fetch(CONFIG.urlScript, { method: "POST", body: JSON.stringify(dados), headers: { "Content-Type": "text/plain;charset=utf-8" } });
@@ -831,23 +1048,36 @@ async function enviar(dados) {
 $("formulario").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!validar()) return;
+  const vai = statusAtual !== "nao";
   const dados = {
     status: statusAtual,
     nome: $("nome").value.trim(),
     telefone: $("telefone").value,
-    acompanhante: $("acompanhante").value.trim(),
-    comentario: $("comentario").value.trim()
+    acompanhante: vai ? $("acompanhante").value.trim() : "",
+    comentario: $("comentario").value.trim(),
+    presente: vai ? presenteEscolhido : ""
   };
   const btn = $("btnContinuar");
   btn.disabled = true; btn.textContent = "Enviando…";
   $("erro").classList.remove("visivel");
   try {
     const resp = await enviar(dados);
+    if (resp && resp.erro === "presente_indisponivel") {
+      $("erro").textContent = "Esse presente acabou de ser escolhido por outra pessoa. Escolha outro (ou nenhum) e envie de novo.";
+      $("erro").classList.add("visivel");
+      presenteEscolhido = "";
+      await carregarPresentes();
+      return;
+    }
     if (!resp || !resp.ok) throw new Error((resp && resp.erro) || "Falha ao salvar");
-    const registro = { ...dados, endereco: resp.endereco || "", mapa: resp.mapa || "" };
+    const registro = { ...dados, endereco: resp.endereco || "", mapa: resp.mapa || "",
+                       presente: resp.presente ? resp.presente.id : "", presenteNome: resp.presente ? resp.presente.nome : "",
+                       presenteLink: resp.presente ? resp.presente.link : "" };
     guardar(registro);
+    if (!dados.acompanhante) mostrarAcomp(false);
     mostrarSucesso(registro);
     aplicarResposta(registro);
+    carregarPresentes();
   } catch (err) {
     $("erro").textContent = "Não deu para enviar agora. Confira sua internet e tente de novo.";
     $("erro").classList.add("visivel");
@@ -857,10 +1087,11 @@ $("formulario").addEventListener("submit", async (e) => {
   }
 });
 
+const FIGURINHAS = { vou: "img/figurinha-vou.webp", talvez: "img/figurinha-talvez.jpg", nao: "img/figurinha-nao.jpg" };
 function mostrarSucesso(r) {
-  const o = OPCOES[r.status];
-  const bolha = $("bolhaSucesso");
-  bolha.innerHTML = o.icone + `<span>${o.rotulo}</span>`;
+  const fig = $("figurinha");
+  fig.src = FIGURINHAS[r.status];
+  fig.style.animation = "none"; void fig.offsetWidth; fig.style.animation = "";   // reinicia a animação de "colar"
   const textos = {
     vou:    ["Presença confirmada!", "Que bom que você vem. Te espero lá!"],
     talvez: ["Anotado: talvez!", "Se decidir, é só voltar aqui e mudar a resposta."],
@@ -869,6 +1100,13 @@ function mostrarSucesso(r) {
   $("tituloSucesso").textContent = textos[0];
   $("textoSucesso").textContent = textos[1];
   mostrarEndereco(r, $("caixaEndereco"), $("enderecoTexto"), $("enderecoMapa"));
+  const temPresente = r.status !== "nao" && r.presenteNome;
+  $("caixaPresente").hidden = !temPresente;
+  if (temPresente) {
+    $("presenteTexto").textContent = r.presenteNome;
+    const a = $("presenteLink");
+    if (https(r.presenteLink)) { a.href = r.presenteLink; a.style.display = ""; } else a.style.display = "none";
+  }
   $("modal").classList.add("feito");
 }
 function mostrarEndereco(r, caixa, texto, link) {
@@ -889,6 +1127,7 @@ function aplicarResposta(r) {
   t.append("Você respondeu: ");
   const b = document.createElement("b"); b.textContent = o.rotulo; t.append(b);
   if (r.acompanhante && r.status !== "nao") t.append(" (+1)");
+  if (r.presenteNome && r.status !== "nao") { t.append(document.createElement("br")); t.append("Seu presente: " + r.presenteNome); }
 
   const local = $("local");
   local.innerHTML = "";
@@ -909,6 +1148,7 @@ function aplicarResposta(r) {
   $("rsvpFlutuante").classList.add("escondido");
 }
 $("btnAlterar").onclick = () => abrirModal();
+carregarPresentes();
 
 /* ---------- Lembrar / copiar / compartilhar ---------- */
 (function acoes() {
@@ -961,178 +1201,6 @@ $("btnAlterar").onclick = () => abrirModal();
 if (!CONFIG.urlScript) $("avisoTeste").style.display = "block";
 const respostaSalva = ler();
 if (respostaSalva && OPCOES[respostaSalva.status]) aplicarResposta(respostaSalva);
-</script>
-<!-- ===== Balões 3D (three.js). Se falhar, a página usa a versão em desenho. ===== -->
-<script type="module">
-const URL_THREE = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
-
-try {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) throw new Error("movimento reduzido");
-  const THREE = await import(URL_THREE);
-  if (!window.baloesSVG.feito) iniciar(THREE);
-} catch (e) {
-  console.warn("Balões 3D indisponíveis, usando desenho:", e && e.message);
-  window.baloesSVG();
-}
-
-function iniciar(THREE) {
-  const canvas = document.getElementById("baloes3d");
-  const celular = EH_CELULAR; // definido no script principal
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, celular ? 1.5 : 2));
-  renderer.toneMapping = THREE.NeutralToneMapping;   // preserva a saturação das cores
-  renderer.toneMappingExposure = 1;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  const cena = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(28, 1, 1, 100);
-  camera.position.set(0, 0, 20);
-
-  // Ambiente de estúdio: uma "sala" com painéis de luz. É o que aparece refletido no balão
-  // e dá o aspecto de foto (reflexos longos, brilho forte, borda colorida).
-  cena.environment = criarAmbiente();
-  const luzPrincipal = new THREE.DirectionalLight(0xffffff, 2.4); luzPrincipal.position.set(-4, 6, 8); cena.add(luzPrincipal);
-  const luzContra = new THREE.DirectionalLight(0xcfe2ff, 1.6); luzContra.position.set(5, -3, -6); cena.add(luzContra);
-  cena.add(new THREE.AmbientLight(0xffffff, .2));
-
-  function criarAmbiente() {
-    const s = new THREE.Scene();
-    // "céu" em degradê: claro em cima, escuro embaixo. Num balão metálico isso vira
-    // topo brilhante e borda escura, que é o que dá contraste e volume de foto.
-    const ceu = new THREE.SphereGeometry(14, 48, 24);
-    const cores = [], topo = new THREE.Color(0xe6eef8), meio = new THREE.Color(0x8291aa), base = new THREE.Color(0x2c3444);
-    const pos = ceu.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const t = pos.getY(i) / 14;   // -1 (baixo) a 1 (alto)
-      const c = t > 0 ? meio.clone().lerp(topo, Math.pow(t, .7)) : meio.clone().lerp(base, Math.pow(-t, .8));
-      cores.push(c.r, c.g, c.b);
-    }
-    ceu.setAttribute("color", new THREE.Float32BufferAttribute(cores, 3));
-    s.add(new THREE.Mesh(ceu, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-    // luzes redondas e macias (reflexo de "foto de estúdio"), em vez de retângulos
-    const luz = (cor, forca, raio, pos, achatar = 1) => {
-      const m = new THREE.Mesh(new THREE.CircleGeometry(raio, 40),
-        new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(forca), side: THREE.DoubleSide }));
-      m.position.set(...pos); m.lookAt(0, 0, 0); m.scale.y = achatar; s.add(m);
-    };
-    luz(0xffffff, 14, 2.6, [-5, 6, 8], .8);   // brilho principal no alto à esquerda
-    luz(0xffffff, 6, .9, [8, 1, 6], 4.5);     // reflexo alongado à direita
-    luz(0xffc6e8, 2.2, 4, [-10, -3, -3]);     // toque rosado na borda ("maquiagem")
-    luz(0xbfe8ff, 2.2, 4, [9, -5, -3]);       // toque azul-gelo na outra borda
-    const pm = new THREE.PMREMGenerator(renderer);
-    const tex = pm.fromScene(s, .02).texture;
-    pm.dispose();
-    return tex;
-  }
-
-  // --- forma do balão: um perfil girado em torno do eixo (como num torno)
-  const perfil = [[0, -1.2], [.05, -1.17], [.085, -1.1], [.14, -1.02], [.3, -.9], [.52, -.7], [.72, -.44], [.86, -.14],
-                  [.93, .16], [.92, .44], [.84, .68], [.68, .88], [.45, 1.01], [.2, 1.07], [0, 1.08]];
-  const pontos = new THREE.SplineCurve(perfil.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(celular ? 30 : 46);
-  pontos[0].x = 0; pontos[pontos.length - 1].x = 0;
-  const geoBalao = new THREE.LatheGeometry(pontos, celular ? 40 : 64);
-  const geoNo = new THREE.CylinderGeometry(.025, .12, .14, 16);
-  const pontosFio = Array.from({ length: 24 }, (_, i) => new THREE.Vector3(Math.sin(i * .5) * .05, -1.3 - i * .1, 0));
-  const geoFio = new THREE.BufferGeometry().setFromPoints(pontosFio);
-  const matFio = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 });
-
-  const CORES = { rosa: 0xff5fa8, dourado: 0xffd54f, azul: 0x3d8cff, lilas: 0xb46bff, coral: 0xff7552, limao: 0xcde84a, prata: 0xf2f5f9 };
-  const materiais = {};
-  function material(nome) {
-    if (materiais[nome]) return materiais[nome];
-    const prata = nome === "prata";
-    return (materiais[nome] = new THREE.MeshPhysicalMaterial({
-      color: CORES[nome],
-      metalness: prata ? 1 : .62,           // metálico = acabamento de balão laminado
-      roughness: prata ? .1 : .2,
-      clearcoat: 1, clearcoatRoughness: .03, // verniz por cima: segundo reflexo nítido
-      iridescence: .6, iridescenceIOR: 1.35, iridescenceThicknessRange: [140, 440], // borda furta-cor
-      envMapIntensity: 1.3
-    }));
-  }
-  function criarBalao(nome) {
-    const g = new THREE.Group();
-    const m = material(nome);
-    g.add(new THREE.Mesh(geoBalao, m));
-    const no = new THREE.Mesh(geoNo, m); no.position.y = -1.24; g.add(no);
-    g.add(new THREE.Line(geoFio, matFio));
-    cena.add(g);
-    return g;
-  }
-
-  // --- posições (mesmas da versão em desenho)
-  const k = innerWidth < 600 ? .62 : 1;
-  const grupo = BALOES.filter((_, i) => !(innerWidth < 600 && i % 3 === 2)).map((b, i) => ({
-    ...b, obj: criarBalao(b.c), fase: Math.random() * 6.283, z: -1.5 + Math.random() * 1.5, i
-  }));
-  const deriva = BALOES_DERIVA.map((b) => ({ ...b, obj: criarBalao(b.c), fase: Math.random() * 6.283 }));
-
-  let W = 0, H = 0, upp = 1;   // upp = unidades 3D por pixel
-  function ajustar() {
-    W = innerWidth; H = innerHeight;
-    renderer.setSize(W, H, false);
-    camera.aspect = W / H; camera.updateProjectionMatrix();
-    upp = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z) / H;
-  }
-  ajustar();
-  addEventListener("resize", () => { if (Math.abs(innerWidth - W) > 1 || Math.abs(innerHeight - H) > 120) ajustar(); });
-
-  const LARGURA_MODELO = 1.86, ALTURA_MODELO = 2.28;
-  const px2x = (px) => (px - W / 2) * upp;
-  const px2y = (py) => -(py - H / 2) * upp;
-  const easeOut = (p) => 1 - Math.pow(1 - p, 3);
-
-  const inicio = performance.now() / 1000;
-  let ultimo = 0, quadros = 0, somaDt = 0, qualidadeReduzida = false;
-
-  function quadro(agoraMs) {
-    requestAnimationFrame(quadro);
-    if (celular && agoraMs - ultimo < 30) return;           // ~30 quadros/s no celular
-    const dt = agoraMs - ultimo; ultimo = agoraMs;
-    const seg = agoraMs / 1000, rolagem = window.scrollY;
-
-    for (const b of grupo) {
-      const largura = b.w * k, escala = (largura * upp) / LARGURA_MODELO;
-      const cx = (b.x / 100) * W + largura / 2;
-      const cy = b.y * k + (largura * ALTURA_MODELO / LARGURA_MODELO) / 2;
-      const p = Math.min(1, Math.max(0, (seg - inicio - b.d) / 2.6));
-      const subida = (1 - easeOut(p)) * H * 1.15;
-      const bob = Math.sin(seg * (.55 + (b.i % 3) * .12) + b.fase) * 9;
-      b.obj.scale.setScalar(escala);
-      b.obj.position.set(px2x(cx + Math.sin(seg * .35 + b.fase) * 5), px2y(cy - bob + subida - rolagem), b.z);
-      b.obj.rotation.z = THREE.MathUtils.degToRad(-b.r) + Math.sin(seg * .7 + b.fase) * .05;
-      b.obj.rotation.x = Math.sin(seg * .5 + b.fase * 1.3) * .1;
-      b.obj.rotation.y = seg * .15 + b.fase;
-    }
-    for (const b of deriva) {
-      const largura = b.w * k, escala = (largura * upp) / LARGURA_MODELO;
-      const ciclo = ((seg - inicio - b.d) / b.dur);
-      if (ciclo < 0) { b.obj.visible = false; continue; }
-      b.obj.visible = true;
-      const f = ciclo % 1;
-      const cy = H + largura * 1.5 - f * (H + largura * 3.2);
-      const cx = (b.x / 100) * W + Math.sin(f * 6.283 + b.fase) * 30;
-      b.obj.scale.setScalar(escala);
-      b.obj.position.set(px2x(cx), px2y(cy), -2);
-      b.obj.rotation.z = Math.sin(seg * .6 + b.fase) * .08;
-      b.obj.rotation.x = Math.sin(seg * .4 + b.fase) * .1;
-    }
-    renderer.render(cena, camera);
-
-    // Se o aparelho estiver sofrendo (< ~22 quadros/s), reduz a qualidade uma vez
-    if (!qualidadeReduzida && seg - inicio > 3) {
-      quadros++; somaDt += dt;
-      if (quadros === 60 && somaDt / quadros > 45) {
-        qualidadeReduzida = true;
-        renderer.setPixelRatio(1);
-        Object.values(materiais).forEach((m) => { m.iridescence = 0; m.clearcoat = 0; m.needsUpdate = true; });
-        console.info("Balões 3D: qualidade reduzida para este aparelho");
-      }
-    }
-  }
-  requestAnimationFrame(quadro);
-  window.__baloes3d = true;
-}
 </script>
 </body>
 </html>
