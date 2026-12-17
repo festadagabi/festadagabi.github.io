@@ -60,7 +60,11 @@
     animation: subir 2.6s cubic-bezier(.17,.84,.32,1) var(--d) both;
   }
   .balao > div { animation: flutuar var(--f) ease-in-out var(--fd) infinite alternate; transform-origin: 50% 90%; }
-  .balao img, .deriva img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+  .balao img, .deriva img, .solto img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+  /* balões que a pessoa pegou e soltou: andam por JS (arremesso + empuxo pra cima) */
+  #baloes-soltos { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .solto { position: absolute; left: 0; top: 0; width: var(--w); will-change: transform; transform-origin: 50% 22%; }
+  body.pegando, body.pegando * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
   .fio { display: block; width: 14%; height: calc(var(--w) * .9); margin: -2px auto 0; overflow: visible; }
   .fio path { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
   @keyframes subir {
@@ -229,9 +233,12 @@
     position: relative; background: #fff; border-radius: 10px; overflow: hidden;
     display: flex; flex-direction: column; font-size: 13px; box-shadow: 0 2px 10px rgba(30,50,90,.08);
   }
-  .presente .foto { aspect-ratio: 1; background: #f3f5f9; display: grid; place-items: center; }
-  .presente .foto img { width: 100%; height: 100%; object-fit: contain; }
-  .presente .foto .sem-foto { font-size: 30px; }
+  /* foto sempre quadrada: a imagem fica "solta" dentro da caixa (absolute) e não consegue esticar a caixa,
+     seja ela comprida, larga ou pequena; o que sobra vira margem branca */
+  .presente .foto { position: relative; flex: none; aspect-ratio: 1; overflow: hidden; background: #fff; }
+  @supports not (aspect-ratio: 1) { .presente .foto { height: 0; padding-top: 100%; } }
+  .presente .foto img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 8px; box-sizing: border-box; object-fit: contain; }
+  .presente .foto .sem-foto { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; background: #f3f5f9; }
   .presente .nome {
     padding: 8px 10px 2px; font-weight: 600; line-height: 1.3;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;   /* no máximo 3 linhas */
@@ -359,6 +366,7 @@
 <div id="textura" aria-hidden="true"></div>
 <div id="baloes-deriva" aria-hidden="true"></div>
 <div id="baloes" aria-hidden="true"></div>
+<div id="baloes-soltos" aria-hidden="true"></div>
 <div class="nevoa-rodape" aria-hidden="true"></div>
 <div class="aviso-teste" id="avisoTeste">modo de teste · nada é salvo</div>
 
@@ -603,6 +611,174 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
     el.innerHTML = balao(b.c);
     deriva.appendChild(el);
   });
+})();
+
+/* ---------- balões que dá pra pegar e arremessar ----------
+   O toque é conferido pela geometria (o balão está atrás do texto, que receberia o toque).
+   Ao pegar, o balão original some e uma cópia "solta" passa a andar por JS: segue o dedo,
+   sai com a velocidade do arremesso, bate nas laterais e volta a subir até sair por cima.
+   Aí o original renasce lá de baixo. O laço de animação só roda enquanto há balão solto. */
+(function baloesInterativos() {
+  if (reduzirMovimento) return;
+  const camada = $("baloes-soltos");
+  const INTERATIVO = "a, button, input, textarea, select, label, summary, [role=button], .poster, .presente, .modal, .toast";
+  const SUBIDA = 85;             // px/s: velocidade com que o balão volta a subir
+  const soltos = [];             // { el, orig, x, y, vx, vy, a, w, h, preso, amostras }
+  let rodando = false, ultimo = 0, pego = null;
+
+  // área do corpo do balão (elipse) a partir do retângulo da imagem
+  function acerta(r, px, py) {
+    const cx = r.left + r.width / 2, cy = r.top + r.height * .41;
+    const rx = r.width * .5 + 8, ry = r.height * .42 + 8;   // +8px de folga pro dedo
+    const dx = (px - cx) / rx, dy = (py - cy) / ry;
+    return dx * dx + dy * dy <= 1;
+  }
+  function achar(px, py, alvo) {
+    if (alvo && alvo.closest && alvo.closest(INTERATIVO)) return null;
+    for (let i = soltos.length - 1; i >= 0; i--) {
+      const s = soltos[i], img = s.el.firstElementChild;
+      if (acerta(img.getBoundingClientRect(), px, py)) return { solto: s };
+    }
+    const lista = document.querySelectorAll("#baloes-deriva .deriva, #baloes .balao");
+    for (let i = lista.length - 1; i >= 0; i--) {
+      const el = lista[i];
+      if (el.style.visibility === "hidden") continue;
+      const img = el.querySelector("img"), r = img.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) continue;
+      if (acerta(r, px, py)) return { orig: el, img, r };
+    }
+    return null;
+  }
+
+  function soltar(orig, img, r) {
+    const w = orig.offsetWidth, h = img.offsetHeight;
+    const el = document.createElement("div");
+    el.className = "solto";
+    el.style.setProperty("--w", w + "px");
+    el.innerHTML = orig.querySelector("img").outerHTML + orig.querySelector(".fio").outerHTML;
+    camada.appendChild(el);
+    orig.style.visibility = "hidden";
+    const s = { el, orig, w, h, x: r.left + r.width / 2 - w / 2, y: r.top + r.height / 2 - h / 2, vx: 0, vy: 0, a: 0, preso: false, amostras: [] };
+    soltos.push(s);
+    return s;
+  }
+
+  function comecar(px, py, alvo) {
+    const achou = achar(px, py, alvo);
+    if (!achou) return false;
+    const s = achou.solto || soltar(achou.orig, achou.img, achou.r);
+    s.preso = true; s.toque = undefined; s.ox = px - s.x; s.oy = py - s.y; s.px = px; s.py = py;
+    s.amostras = [[performance.now(), px, py]];
+    pego = s;
+    document.body.classList.add("pegando");
+    ligar();
+    return true;
+  }
+  function mover(px, py) {
+    if (!pego) return;
+    pego.px = px; pego.py = py;
+    const t = performance.now(), am = pego.amostras;
+    am.push([t, px, py]);
+    while (am.length > 2 && t - am[0][0] > 90) am.shift();   // velocidade dos últimos ~90 ms
+  }
+  function largar() {
+    if (!pego) return;
+    const am = pego.amostras, a = am[0], b = am[am.length - 1], dt = (b[0] - a[0]) / 1000;
+    const lim = 2600;
+    if (dt > .008 && performance.now() - b[0] < 120) {
+      pego.vx = Math.max(-lim, Math.min(lim, (b[1] - a[1]) / dt));
+      pego.vy = Math.max(-lim, Math.min(lim, (b[2] - a[2]) / dt));
+    } else { pego.vx = 0; pego.vy = 0; }
+    pego.preso = false; pego = null;
+    document.body.classList.remove("pegando");
+  }
+
+  function quadro(t) {
+    const dt = Math.min(.05, (t - ultimo) / 1000 || 0); ultimo = t;
+    const W = innerWidth, H = innerHeight;
+    for (let i = soltos.length - 1; i >= 0; i--) {
+      const s = soltos[i];
+      let alvoA;
+      if (s.preso) {
+        const nx = s.px - s.ox, ny = s.py - s.oy;
+        const k = 1 - Math.exp(-dt * 28);                  // segue o dedo com um tiquinho de atraso
+        const vx = (nx - s.x) / Math.max(dt, .001);
+        s.x += (nx - s.x) * k; s.y += (ny - s.y) * k;
+        alvoA = Math.max(-28, Math.min(28, -vx * .025));  // balão pendurado inclina contra o movimento
+      } else {
+        const ar = Math.exp(-dt * 1.3);                    // resistência do ar
+        s.vx *= ar;
+        s.vy = -SUBIDA + (s.vy + SUBIDA) * ar;             // empuxo: tende a subir devagar
+        s.vx += Math.sin(t / 900 + s.w) * 6 * dt;          // leve balanço
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        const esq = -s.w * .25, dir = W - s.w * .75;       // pode encostar meio fora da tela
+        if (s.x < esq) { s.x = esq; s.vx = Math.abs(s.vx) * .55; }
+        if (s.x > dir) { s.x = dir; s.vx = -Math.abs(s.vx) * .55; }
+        if (s.y > H - s.h * .9) { s.y = H - s.h * .9; s.vy = -Math.abs(s.vy) * .5; }
+        alvoA = Math.max(-25, Math.min(25, s.vx * .03));
+        if (s.y < -s.h * 2.2) {                            // saiu por cima: some e o original renasce lá de baixo
+          s.el.remove(); soltos.splice(i, 1);
+          renascer(s.orig);
+          continue;
+        }
+      }
+      s.a += (alvoA - s.a) * (1 - Math.exp(-dt * 7));
+      s.el.style.transform = `translate3d(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px,0) rotate(${s.a.toFixed(2)}deg)`;
+    }
+    if (soltos.length) requestAnimationFrame(quadro); else rodando = false;
+  }
+  function ligar() { if (!rodando) { rodando = true; ultimo = performance.now(); requestAnimationFrame(quadro); } }
+
+  function renascer(el) {
+    if (el.classList.contains("deriva")) {
+      // o que vem de baixo volta na próxima passada da animação
+      el.addEventListener("animationiteration", () => { el.style.visibility = ""; }, { once: true });
+      return;
+    }
+    el.style.setProperty("--d", "0s");
+    el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+    el.style.visibility = "";
+  }
+
+  // toque: o listener precisa ser não-passivo para impedir a rolagem só quando o dedo pega um balão
+  let ultToque = 0;
+  document.addEventListener("touchstart", (e) => {
+    ultToque = performance.now();
+    if (pego || e.touches.length > 1) return;
+    const t = e.changedTouches[0];
+    if (comecar(t.clientX, t.clientY, e.target)) {
+      e.preventDefault();
+      pego.toque = t.identifier;
+      document.addEventListener("touchmove", aoMover, { passive: false });
+    }
+  }, { passive: false });
+  function aoMover(e) {
+    for (const t of e.changedTouches) if (pego && t.identifier === pego.toque) { e.preventDefault(); mover(t.clientX, t.clientY); }
+  }
+  function aoSoltar(e) {
+    if (!pego || pego.toque === undefined) return;
+    for (const t of e.changedTouches) if (t.identifier === pego.toque) {
+      document.removeEventListener("touchmove", aoMover);
+      largar();
+    }
+  }
+  document.addEventListener("touchend", aoSoltar);
+  document.addEventListener("touchcancel", aoSoltar);
+
+  // mouse
+  document.addEventListener("mousedown", (e) => {
+    if (e.button !== 0 || pego || performance.now() - ultToque < 800) return;   // ignora o "mouse" que o celular simula depois do toque
+    if (comecar(e.clientX, e.clientY, e.target)) e.preventDefault();
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (pego) { mover(e.clientX, e.clientY); return; }
+    // mãozinha ao passar por cima de um balão (só confere a cada ~80 ms)
+    const t = performance.now();
+    if (t - (window._ultMao || 0) < 80) return; window._ultMao = t;
+    document.documentElement.style.cursor = achar(e.clientX, e.clientY, e.target) ? "grab" : "";
+  }, { passive: true });
+  window.addEventListener("mouseup", () => { if (pego && pego.toque === undefined) largar(); });
+  window.addEventListener("blur", () => { if (pego) largar(); });
 })();
 
 /* ---------- textura de neve com glitter (gerada uma vez, repetida como ladrilho) ---------- */
