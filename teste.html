@@ -613,13 +613,14 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
   });
 })();
 
-/* ---------- balões que dá pra pegar e arremessar ----------
-   O toque é conferido pela geometria (o balão está atrás do texto, que receberia o toque).
+/* ---------- balões que dá pra pegar e arremessar (só no computador, com mouse) ----------
+   O clique é conferido pela geometria (o balão está atrás do texto, que receberia o clique).
    Ao pegar, o balão original some e uma cópia "solta" passa a andar por JS: segue o dedo,
    sai com a velocidade do arremesso, bate nas laterais e volta a subir até sair por cima.
    Aí o original renasce lá de baixo. O laço de animação só roda enquanto há balão solto. */
 (function baloesInterativos() {
-  if (reduzirMovimento) return;
+  // só com mouse: no celular o dedo que rola a página pegava balão sem querer e o arremessava pra cima
+  if (reduzirMovimento || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   const camada = $("baloes-soltos");
   const INTERATIVO = "a, button, input, textarea, select, label, summary, [role=button], .poster, .presente, .modal, .toast";
   const SUBIDA = 85;             // px/s: velocidade com que o balão volta a subir
@@ -667,7 +668,7 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
     const achou = achar(px, py, alvo);
     if (!achou) return false;
     const s = achou.solto || soltar(achou.orig, achou.img, achou.r);
-    s.preso = true; s.toque = undefined; s.ox = px - s.x; s.oy = py - s.y; s.px = px; s.py = py;
+    s.preso = true; s.ox = px - s.x; s.oy = py - s.y; s.px = px; s.py = py;
     s.amostras = [[performance.now(), px, py]];
     pego = s;
     document.body.classList.add("pegando");
@@ -740,34 +741,9 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
     el.style.visibility = "";
   }
 
-  // toque: o listener precisa ser não-passivo para impedir a rolagem só quando o dedo pega um balão
-  let ultToque = 0;
-  document.addEventListener("touchstart", (e) => {
-    ultToque = performance.now();
-    if (pego || e.touches.length > 1) return;
-    const t = e.changedTouches[0];
-    if (comecar(t.clientX, t.clientY, e.target)) {
-      e.preventDefault();
-      pego.toque = t.identifier;
-      document.addEventListener("touchmove", aoMover, { passive: false });
-    }
-  }, { passive: false });
-  function aoMover(e) {
-    for (const t of e.changedTouches) if (pego && t.identifier === pego.toque) { e.preventDefault(); mover(t.clientX, t.clientY); }
-  }
-  function aoSoltar(e) {
-    if (!pego || pego.toque === undefined) return;
-    for (const t of e.changedTouches) if (t.identifier === pego.toque) {
-      document.removeEventListener("touchmove", aoMover);
-      largar();
-    }
-  }
-  document.addEventListener("touchend", aoSoltar);
-  document.addEventListener("touchcancel", aoSoltar);
-
   // mouse
   document.addEventListener("mousedown", (e) => {
-    if (e.button !== 0 || pego || performance.now() - ultToque < 800) return;   // ignora o "mouse" que o celular simula depois do toque
+    if (e.button !== 0 || pego) return;
     if (comecar(e.clientX, e.clientY, e.target)) e.preventDefault();
   });
   window.addEventListener("mousemove", (e) => {
@@ -777,7 +753,7 @@ const EH_CELULAR = Math.min(window.innerWidth, window.innerHeight) < 600 || /iPh
     if (t - (window._ultMao || 0) < 80) return; window._ultMao = t;
     document.documentElement.style.cursor = achar(e.clientX, e.clientY, e.target) ? "grab" : "";
   }, { passive: true });
-  window.addEventListener("mouseup", () => { if (pego && pego.toque === undefined) largar(); });
+  window.addEventListener("mouseup", () => { if (pego) largar(); });
   window.addEventListener("blur", () => { if (pego) largar(); });
 })();
 
