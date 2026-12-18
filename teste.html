@@ -1401,6 +1401,12 @@ carregarPresentes();
 
 /* ---------- início ---------- */
 if (!CONFIG.urlScript) $("avisoTeste").style.display = "block";
+// teste.html?limpar → esquece a resposta guardada neste navegador (vale para o site oficial também)
+if (/[?&]limpar\b/.test(location.search)) {
+  try { localStorage.removeItem(CHAVE); } catch (e) {}
+  history.replaceState(null, "", location.pathname);
+  toast("Resposta esquecida neste aparelho");
+}
 const respostaSalva = ler();
 if (respostaSalva && OPCOES[respostaSalva.status]) aplicarResposta(respostaSalva);
 </script>
