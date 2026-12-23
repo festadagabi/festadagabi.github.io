@@ -332,6 +332,7 @@
   .caixa-endereco { background: #fff; border-radius: 10px; padding: 14px; margin: 18px 0 4px; text-align: left; font-size: 14px; }
   .caixa-endereco strong { display: block; margin-bottom: 4px; }
   .caixa-endereco a { color: var(--texto); font-weight: 600; }
+  #presenteLista > div + div { margin-top: 8px; }
   .sucesso .continuar { margin-top: 18px; width: 100%; }
 
   .aviso-teste {
@@ -492,9 +493,8 @@ lembre-se, sua presença é nosso presente! ficaremos felizes em compartilhar es
         <a id="enderecoMapa" target="_blank" rel="noopener">Abrir no mapa →</a>
       </div>
       <div class="caixa-endereco caixa-presente" id="caixaPresente" hidden>
-        <strong>Seu presente</strong>
-        <span id="presenteTexto"></span><br>
-        <a id="presenteLink" target="_blank" rel="noopener">Ver o modelo →</a>
+        <strong id="presenteTitulo">Seu presente</strong>
+        <div id="presenteLista"></div>
       </div>
       <button class="continuar" id="btnFechar">Fechar</button>
     </div>
@@ -1051,7 +1051,11 @@ bolhas($("rsvpModal"), escolher, true);
 /* ---------- lista de presentes ---------- */
 // Vem da aba "Presentes" da planilha. Cada item: { id, nome, foto, link, livre }
 let PRESENTES = null;          // null = ainda não carregou / indisponível
-let presenteEscolhido = "";    // id escolhido no formulário
+let presentesEscolhidos = [];  // ids marcados no formulário (tocar em outro cartão soma; tocar de novo desmarca)
+// respostas guardadas antes da mudança tinham um presente só (presente / presenteNome / presenteLink)
+const meusIds = (r) => !r ? [] : Array.isArray(r.presentes) ? r.presentes : (r.presente ? [r.presente] : []);
+const meusInfo = (r) => !r ? [] : Array.isArray(r.presentesInfo) ? r.presentesInfo
+  : (r.presenteNome ? [{ id: r.presente, nome: r.presenteNome, link: r.presenteLink }] : []);
 const https = (u) => typeof u === "string" && u.startsWith("https://");
 
 const PRESENTES_EXEMPLO = [   // só no modo de teste (sem URL do script)
@@ -1107,13 +1111,13 @@ function desenharGrade() {
   if (carregandoPresentes && !PRESENTES) { aviso.textContent = "Carregando a lista…"; return; }
   if (!PRESENTES) { aviso.textContent = "A lista de presentes aparece aqui em breve."; return; }
   if (!PRESENTES.length) { aviso.textContent = "A lista de presentes ainda está sendo montada."; return; }
-  const meu = (ler() || {}).presente;
+  const meus = meusIds(ler());
   PRESENTES.forEach((p) => {
     const el = cartaoPresente(p, "div");
     if (!p.livre) {
       el.classList.add("escolhido");
       const selo = document.createElement("span"); selo.className = "selo";
-      selo.textContent = p.id === meu ? "seu presente" : "já escolhido";
+      selo.textContent = meus.includes(p.id) ? "seu presente" : "já escolhido";
       el.append(selo);
     }
     g.append(el);
@@ -1131,17 +1135,17 @@ function desenharEscolha() {
   }
   $("blocoPresente").hidden = !PRESENTES || !PRESENTES.length;
   if (!PRESENTES) return;
-  const meu = (ler() || {}).presente;
-  const opcoes = PRESENTES.filter((p) => p.livre || p.id === meu);
+  const meus = meusIds(ler());
+  const opcoes = PRESENTES.filter((p) => p.livre || meus.includes(p.id));
   if (!opcoes.length) { const v = document.createElement("p"); v.className = "vazio"; v.textContent = "Todos os presentes já foram escolhidos 💛"; caixa.append(v); return; }
   opcoes.forEach((p) => {
     const el = cartaoPresente(p, "div");
     el.setAttribute("role", "button"); el.tabIndex = 0;
-    el.setAttribute("aria-pressed", String(p.id === presenteEscolhido));
+    el.setAttribute("aria-pressed", String(presentesEscolhidos.includes(p.id)));
     const alternar = () => {
-      presenteEscolhido = presenteEscolhido === p.id ? "" : p.id;   // toque de novo desmarca
-      caixa.querySelectorAll(".presente").forEach((b) => b.setAttribute("aria-pressed", "false"));
-      if (presenteEscolhido) el.setAttribute("aria-pressed", "true");
+      const i = presentesEscolhidos.indexOf(p.id);
+      if (i === -1) presentesEscolhidos.push(p.id); else presentesEscolhidos.splice(i, 1);
+      el.setAttribute("aria-pressed", String(i === -1));
     };
     el.addEventListener("click", alternar);
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } });
@@ -1169,7 +1173,7 @@ function abrirModal(status) {
     $("comentario").value = anterior.comentario || "";
     if (anterior.acompanhante) { mostrarAcomp(true); $("acompanhante").value = anterior.acompanhante; }
   }
-  presenteEscolhido = (anterior && anterior.presente) || "";
+  presentesEscolhidos = meusIds(anterior).slice();
   escolher(status || (anterior && anterior.status) || "vou");
   desenharEscolha();
   carregarPresentes();          // atualiza a lista (alguém pode ter escolhido algo agora há pouco)
@@ -1220,10 +1224,11 @@ async function enviar(dados) {
   if (!CONFIG.urlScript) {
     // modo de teste: finge que enviou
     await new Promise((r) => setTimeout(r, 700));
-    const p = PRESENTES_EXEMPLO.find((x) => x.id === dados.presente);
+    const ps = dados.presentes.map((id) => PRESENTES_EXEMPLO.find((x) => x.id === id)).filter(Boolean)
+      .map((p) => ({ id: p.id, nome: p.nome, link: p.link }));
     return { ok: true, endereco: dados.status === "nao" ? "" : "Rua de Teste, 123 · Itajaí, SC (endereço de exemplo)",
              mapa: "https://www.google.com/maps/search/?api=1&query=Itaja%C3%AD%2C%20SC",
-             presente: p ? { id: p.id, nome: p.nome, link: p.link } : null };
+             presente: ps[0] || null, presentes: ps };
   }
   // Content-Type text/plain evita o "preflight" de CORS, que o Apps Script não responde
   const r = await fetch(CONFIG.urlScript, { method: "POST", body: JSON.stringify(dados), headers: { "Content-Type": "text/plain;charset=utf-8" } });
@@ -1243,7 +1248,8 @@ $("formulario").addEventListener("submit", async (e) => {
     telefone: $("telefone").value,
     acompanhante: vai ? $("acompanhante").value.trim() : "",
     comentario: $("comentario").value.trim(),
-    presente: vai ? presenteEscolhido : ""
+    presentes: vai ? presentesEscolhidos.slice() : [],
+    presente: vai ? (presentesEscolhidos[0] || "") : ""   // script antigo só entende um
   };
   const btn = $("btnContinuar");
   btn.disabled = true; btn.textContent = "Enviando…";
@@ -1258,16 +1264,20 @@ $("formulario").addEventListener("submit", async (e) => {
       return;
     }
     if (resp && resp.erro === "presente_indisponivel") {
-      $("erro").textContent = "Esse presente acabou de ser escolhido por outra pessoa. Escolha outro (ou nenhum) e envie de novo.";
+      $("erro").textContent = dados.presentes.length > 1
+        ? "Um dos presentes que você marcou acabou de ser escolhido por outra pessoa e saiu da lista. Confira e envie de novo."
+        : "Esse presente acabou de ser escolhido por outra pessoa. Escolha outro (ou nenhum) e envie de novo.";
       $("erro").classList.add("visivel");
-      presenteEscolhido = "";
+      presentesEscolhidos = resp.indisponivel ? presentesEscolhidos.filter((id) => id !== resp.indisponivel) : [];
       await carregarPresentes(true);
       return;
     }
     if (!resp || !resp.ok) throw new Error((resp && resp.erro) || "Falha ao salvar");
+    const ps = Array.isArray(resp.presentes) ? resp.presentes : (resp.presente ? [resp.presente] : []);
     const registro = { ...dados, endereco: resp.endereco || "", mapa: resp.mapa || "",
-                       presente: resp.presente ? resp.presente.id : "", presenteNome: resp.presente ? resp.presente.nome : "",
-                       presenteLink: resp.presente ? resp.presente.link : "" };
+                       presentes: ps.map((p) => p.id), presentesInfo: ps,
+                       presente: ps[0] ? ps[0].id : "", presenteNome: ps.map((p) => p.nome).join(", "),
+                       presenteLink: ps[0] ? ps[0].link : "" };
     guardar(registro);
     if (!dados.acompanhante) mostrarAcomp(false);
     mostrarSucesso(registro);
@@ -1297,13 +1307,19 @@ function mostrarSucesso(r) {
   $("tituloSucesso").textContent = textos[0];
   $("textoSucesso").textContent = textos[1];
   mostrarEndereco(r, $("caixaEndereco"), $("enderecoTexto"), $("enderecoMapa"));
-  const temPresente = r.status !== "nao" && r.presenteNome;
-  $("caixaPresente").hidden = !temPresente;
-  if (temPresente) {
-    $("presenteTexto").textContent = r.presenteNome;
-    const a = $("presenteLink");
-    if (https(r.presenteLink)) { a.href = r.presenteLink; a.style.display = ""; } else a.style.display = "none";
-  }
+  const ps = r.status !== "nao" ? meusInfo(r) : [];
+  $("caixaPresente").hidden = !ps.length;
+  $("presenteTitulo").textContent = ps.length > 1 ? "Seus presentes" : "Seu presente";
+  const lista = $("presenteLista"); lista.innerHTML = "";
+  ps.forEach((p) => {
+    const item = document.createElement("div");
+    const n = document.createElement("span"); n.textContent = p.nome; item.append(n);
+    if (https(p.link)) {
+      const a = document.createElement("a"); a.href = p.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ver o modelo →";
+      item.append(document.createElement("br"), a);
+    }
+    lista.append(item);
+  });
   $("modal").classList.add("feito");
 }
 function mostrarEndereco(r, caixa, texto, link) {
@@ -1324,7 +1340,8 @@ function aplicarResposta(r) {
   t.append("Você respondeu: ");
   const b = document.createElement("b"); b.textContent = o.rotulo; t.append(b);
   if (r.acompanhante && r.status !== "nao") t.append(" (+1)");
-  if (r.presenteNome && r.status !== "nao") { t.append(document.createElement("br")); t.append("Seu presente: " + r.presenteNome); }
+  const nomes = r.status !== "nao" ? meusInfo(r).map((p) => p.nome) : [];
+  if (nomes.length) { t.append(document.createElement("br")); t.append((nomes.length > 1 ? "Seus presentes: " : "Seu presente: ") + nomes.join(", ")); }
 
   const local = $("local");
   local.innerHTML = "";
